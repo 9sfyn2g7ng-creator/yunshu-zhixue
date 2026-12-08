@@ -1,0 +1,76 @@
+:root {
+  --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --brand: #6657e8;
+  --brand-50: #f0efff;
+  --brand-100: #dedbff;
+  --brand-700: #4e42c7;
+  --brand-800: #3e35a6;
+  --accent: #f1785b;
+  --accent-50: #fff1ed;
+  --aqua: #0b9b83;
+  --aqua-50: #e8faf6;
+  --violet: #8b5cf6;
+  --violet-50: #f3edff;
+  --yellow: #9a6500;
+  --yellow-50: #fdf6e6;
+  --red: #d03b3b;
+  --red-50: #fbebeb;
+
+  --ink: #101828;
+  --ink-2: #475467;
+  --ink-3: #5d6b82;
+  --muted: #667085;
+  --line: #e5e4f0;
+  --line-2: #efedf6;
+  --surface: #ffffff;
+  --surface-2: #fafbfd;
+  --bg: #f6f5fc;
+  --bg-warm: #fbf8f5;
+  --navy: #171532;
+  --navy-2: #252254;
+
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 4px 14px rgba(38, 31, 94, 0.07);
+  --shadow-md: 0 14px 34px rgba(38, 31, 94, 0.12);
+  --shadow-lg: 0 26px 68px rgba(38, 31, 94, 0.18);
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --focus-ring: 0 0 0 3px rgba(38, 112, 204, 0.28);
+
+  /* Element Plus 主题覆盖 */
+  --el-font-family: var(--font);
+  --el-color-primary: var(--brand);
+  --el-color-primary-light-3: #5b97e2;
+  --el-color-primary-light-5: #8bb6ec;
+  --el-color-primary-light-7: #bcd5f5;
+  --el-color-primary-light-8: #d5e5f9;
+  --el-color-primary-light-9: var(--brand-50);
+  --el-color-primary-dark-2: var(--brand-700);
+  --el-color-success: var(--aqua);
+  --el-color-warning: var(--yellow);
+  --el-color-danger: var(--red);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-2);
+  --el-text-color-secondary: var(--ink-3);
+  --el-text-color-placeholder: var(--muted);
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line-2);
+  --el-border-color-lighter: var(--line-2);
+  --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--surface-2);
+  --el-bg-color: var(--surface);
+  --el-bg-color-page: var(--bg);
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-radius-small: 6px;
+  --el-box-shadow-light: var(--shadow-sm);
+}

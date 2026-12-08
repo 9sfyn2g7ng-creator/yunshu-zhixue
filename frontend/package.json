@@ -1,0 +1,35 @@
+{
+  "name": "yunshu-zhixue-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev": "concurrently -n student,admin -c blue,magenta \"pnpm dev:student\" \"pnpm dev:admin\"",
+    "dev:student": "vite --mode student",
+    "dev:admin": "vite --mode admin",
+    "build": "vue-tsc --noEmit && vite build --mode student && vite build --mode admin",
+    "build:student": "vue-tsc --noEmit && vite build --mode student",
+    "build:admin": "vue-tsc --noEmit && vite build --mode admin",
+    "preview:student": "vite preview --mode student --port 4173",
+    "preview:admin": "vite preview --mode admin --port 4174",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "axios": "^1.7.9",
+    "echarts": "^5.5.1",
+    "element-plus": "^2.9.1",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^10.1.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}
