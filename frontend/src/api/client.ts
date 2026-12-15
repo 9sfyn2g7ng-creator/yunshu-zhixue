@@ -167,3 +167,11 @@ export async function postNoContent(
 ): Promise<void> {
   await http.post(url, data, config)
 }
+
+/** 用于 204 No Content 的 DELETE 接口。 */
+export async function deleteNoContent(
+  url: string,
+  config?: AxiosRequestConfig,
+): Promise<void> {
+  await http.delete(url, config)
+}

@@ -1,10 +1,12 @@
 import { get, getPage, http, patch, post } from './client'
+import type { ApiEnvelope } from '@/types/api/common'
 import type { ImportResult } from '@/types/api/import'
 import type {
   AdminInterviewQuestion,
   AdminQuestion,
   InterviewQuestionPayload,
   InterviewQuestionQueryParams,
+  ParsedQuestion,
   QuestionBankOptions,
   QuestionPayload,
   QuestionQueryParams,
@@ -26,6 +28,21 @@ export function fetchAdminQuestionDetail(id: string) {
 
 export function createQuestion(payload: QuestionPayload) {
   return post<AdminQuestion>('/admin/questions', payload)
+}
+
+export function parseQuestionText(text: string) {
+  return post<ParsedQuestion>('/admin/questions/parse-text', { text }, { timeout: 60000 })
+}
+
+export async function parseQuestionImage(file: File): Promise<ParsedQuestion> {
+  const form = new FormData()
+  form.append('file', file)
+  const response = await http.post<ApiEnvelope<ParsedQuestion>>(
+    '/admin/questions/parse-image',
+    form,
+    { timeout: 60000 },
+  )
+  return response.data.data
 }
 
 export function updateQuestion(id: string, payload: QuestionPayload) {

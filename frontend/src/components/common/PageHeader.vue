@@ -7,7 +7,9 @@ defineProps<{
 <template>
   <header class="page-header">
     <div>
-      <h1 class="page-title">{{ title }}</h1>
+      <slot name="title">
+        <h1 class="page-title">{{ title }}</h1>
+      </slot>
     </div>
     <div v-if="$slots.actions" class="page-actions">
       <slot name="actions" />

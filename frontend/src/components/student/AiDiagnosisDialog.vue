@@ -340,7 +340,7 @@ function sectionIcon(title: string): Component {
   padding: 10px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--aurora-card);
 }
 
 .diag-stat-icon {
@@ -371,7 +371,7 @@ function sectionIcon(title: string): Component {
   padding: 18px 20px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--aurora-card);
   box-shadow: var(--shadow-xs);
 }
 
@@ -489,7 +489,7 @@ function sectionIcon(title: string): Component {
   border: 1px solid var(--line-2);
   border-left-width: 4px;
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--aurora-card);
   box-shadow: var(--shadow-xs);
 }
 

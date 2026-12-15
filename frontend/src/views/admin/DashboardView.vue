@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
@@ -24,6 +25,7 @@ function formatDate(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
+const router = useRouter()
 const today = new Date()
 const startDate = new Date()
 startDate.setDate(today.getDate() - 29)
@@ -108,12 +110,12 @@ let directionChart: EChartsInstance | null = null
 let abilityChart: EChartsInstance | null = null
 
 const chartColors = {
-  brand: '#2670cc',
-  violet: '#6250d6',
-  aqua: '#0f7a55',
-  line: '#e5e7eb',
-  label: '#667085',
-  split: '#eef0f4',
+  brand: '#2f7cf6',
+  violet: '#0891b2',
+  aqua: '#0d9488',
+  line: '#dbe8f5',
+  label: '#607892',
+  split: '#eaf1f9',
 }
 
 const axisStyle = {
@@ -442,6 +444,44 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <section class="surface-card admin-chart-card course-rank-card" v-loading="loading">
+      <div class="admin-card-head">
+        <div>
+          <h3>课程观看排行</h3>
+          <p>按累计观看人数（进入过课程的去重学员）降序 · Top 10</p>
+        </div>
+        <el-button link @click="router.push('/admin/content?tab=recommended')">
+          去配置推荐
+        </el-button>
+      </div>
+      <el-table
+        :data="summary?.course_views ?? []"
+        size="small"
+        empty-text="暂无课程观看数据"
+      >
+        <el-table-column label="#" width="56">
+          <template #default="{ $index }">{{ $index + 1 }}</template>
+        </el-table-column>
+        <el-table-column label="课程" min-width="220">
+          <template #default="{ row }">
+            <strong>{{ row.name }}</strong>
+          </template>
+        </el-table-column>
+        <el-table-column label="方向 / 阶段" min-width="190">
+          <template #default="{ row }">
+            <span class="muted">{{ row.direction_name }} · {{ row.stage_name }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="观看人数" width="110" align="right">
+          <template #default="{ row }">{{ row.viewer_count }}</template>
+        </el-table-column>
+        <el-table-column label="完成人数" width="110" align="right">
+          <template #default="{ row }">{{ row.completed_count }}</template>
+        </el-table-column>
+      </el-table>
+      <p class="rank-hint">用于内容运营挑选首页推荐视频；观看人数按进入课程的去重学员统计，不代表真实播放时长。</p>
+    </section>
+
     <div class="admin-footer-note">
       <el-icon><InfoFilled /></el-icon>
       <span>日活 / 周活按成功登录去重；完成率分母为有该阶段学习记录或练习会话的学员，分子为阶段内已上架必修课全部完成。</span>
@@ -485,6 +525,21 @@ onBeforeUnmount(() => {
 .dashboard-chart {
   height: 260px;
   margin-top: 14px;
+}
+
+.course-rank-card {
+  padding-bottom: 18px;
+}
+
+.course-rank-card :deep(.el-table) {
+  margin-top: 16px;
+}
+
+.rank-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 @media (max-width: 1200px) {

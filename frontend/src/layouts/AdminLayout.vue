@@ -167,7 +167,11 @@ async function logout(): Promise<void> {
       </el-header>
 
       <el-main id="admin-main" class="admin-main" tabindex="-1">
-        <RouterView />
+        <RouterView v-slot="{ Component, route: viewRoute }">
+          <Transition name="route-motion" mode="out-in">
+            <component :is="Component" :key="viewRoute.path" />
+          </Transition>
+        </RouterView>
       </el-main>
     </el-container>
   </el-container>
@@ -238,6 +242,7 @@ async function logout(): Promise<void> {
   --el-menu-bg-color: transparent;
   --el-menu-text-color: rgba(255, 255, 255, 0.68);
   --el-menu-hover-bg-color: rgba(255, 255, 255, 0.06);
+  --el-menu-hover-text-color: #fff;
   --el-menu-active-color: #fff;
 }
 
@@ -251,14 +256,60 @@ async function logout(): Promise<void> {
 }
 
 .admin-menu :deep(.el-menu-item) {
+  position: relative;
   height: 44px;
   margin-bottom: 4px;
   border-radius: 9px;
+  transition: color 220ms var(--ease-out), background-color 220ms var(--ease-out),
+    transform 220ms var(--ease-out), box-shadow 220ms ease;
+}
+
+.admin-menu :deep(.el-menu-item:hover) {
+  transform: translateX(2px);
+}
+
+.admin-menu :deep(.el-menu-item:not(.is-disabled):hover) {
+  color: var(--el-menu-hover-text-color);
+}
+
+.admin-menu :deep(.el-menu-item::before) {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: currentColor;
+  transform: scaleY(0.35);
+  opacity: 0;
+  transition: transform 180ms var(--ease-out), opacity 180ms ease,
+    background-color 220ms var(--ease-out);
+}
+
+.admin-menu :deep(.el-menu-item.is-active::before) {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.admin-menu :deep(.el-menu-item .el-icon) {
+  font-size: 17px;
+  transition: color 220ms var(--ease-out), transform 240ms var(--ease-out);
+}
+
+.admin-menu :deep(.el-menu-item.is-active .el-icon) {
+  transform: scale(1.08);
 }
 
 .admin-menu :deep(.el-menu-item.is-active) {
   background: linear-gradient(90deg, rgba(42, 120, 214, 0.95), rgba(42, 120, 214, 0.62));
   box-shadow: inset 0 0 0 1px rgba(120, 184, 255, 0.18);
+  font-weight: 600;
+}
+
+.admin-menu :deep(.el-menu-item:focus-visible) {
+  outline: 3px solid rgb(47 124 246 / 26%);
+  outline-offset: 2px;
 }
 
 .admin-user-card {
@@ -323,5 +374,38 @@ async function logout(): Promise<void> {
 
 .admin-main {
   padding: 28px 32px 56px;
+}
+
+.admin-main :deep(.route-motion-enter-active),
+.admin-main :deep(.route-motion-leave-active) {
+  transition: opacity 240ms ease, transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    filter 240ms ease;
+  transform-origin: top center;
+}
+
+.admin-main :deep(.route-motion-enter-from) {
+  opacity: 0;
+  transform: translateY(12px) scale(0.992);
+  filter: blur(3px);
+}
+
+.admin-main :deep(.route-motion-leave-to) {
+  opacity: 0;
+  transform: translateY(-5px) scale(0.997);
+  filter: blur(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-menu :deep(.el-menu-item),
+  .admin-menu :deep(.el-menu-item .el-icon),
+  .admin-menu :deep(.el-menu-item::before),
+  .admin-main :deep(.route-motion-enter-active),
+  .admin-main :deep(.route-motion-leave-active) {
+    transition: none;
+  }
+
+  .admin-menu :deep(.el-menu-item:hover) {
+    transform: none;
+  }
 }
 </style>

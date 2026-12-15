@@ -370,7 +370,7 @@ watch(
 }
 
 .ai-avatar.user {
-  background: linear-gradient(135deg, var(--violet), #8a7ef0);
+  background: linear-gradient(135deg, var(--violet), #0ea5e9);
 }
 
 .ai-bubble {

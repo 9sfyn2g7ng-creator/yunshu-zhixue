@@ -8,6 +8,8 @@ import { useSystemStore } from '@/stores/system'
 import { useVerificationCode } from '@/composables/useVerificationCode'
 import { describeApiError } from '@/types/api/common'
 import type { AccountType } from '@/types/api/auth'
+import LightRibbon from '@/components/brand/LightRibbon.vue'
+import LoginSuccessBrandIntro from '@/components/brand/LoginSuccessBrandIntro.vue'
 import '@/styles/login.css'
 
 const route = useRoute()
@@ -18,7 +20,10 @@ const { countdown, send } = useVerificationCode()
 
 const mode = ref<'password' | 'code'>('password')
 const loading = ref(false)
+const successIntroVisible = ref(false)
+let resolveSuccessIntro: (() => void) | undefined
 const formRef = ref<FormInstance>()
+const loginFlowPath = 'M -30 760 C 125 680 185 470 330 500 S 505 690 610 500 S 760 300 890 330 S 970 230 1030 35'
 const form = reactive({
   accountType: 'phone' as AccountType,
   account: '',
@@ -29,6 +34,12 @@ const form = reactive({
 
 function safeRedirect(value: unknown): string {
   return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/'
+}
+
+function finishSuccessIntro(): void {
+  successIntroVisible.value = false
+  resolveSuccessIntro?.()
+  resolveSuccessIntro = undefined
 }
 
 async function submit(): Promise<void> {
@@ -46,6 +57,8 @@ async function submit(): Promise<void> {
       verification_code: mode.value === 'code' ? form.code : undefined,
     })
     ElMessage.success('登录成功')
+    successIntroVisible.value = true
+    await new Promise<void>(resolve => { resolveSuccessIntro = resolve })
     await router.replace(safeRedirect(route.query.redirect))
   } catch (error) {
     ElMessage.error(describeApiError(error))
@@ -56,9 +69,10 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="login-page">
+  <div class="login-page" :class="{ 'is-success-transition': successIntroVisible }">
     <div class="login-shell">
       <section class="login-brand" :aria-label="system.platformName">
+        <LightRibbon class="login-light-ribbon" :path="loginFlowPath" id-prefix="login-ribbon" />
         <div class="login-logo">
           <span class="login-logo-mark" aria-hidden="true"><el-icon :size="42"><Cloudy /></el-icon></span>
           <span class="login-logo-text">{{ system.platformName }}</span>
@@ -177,5 +191,7 @@ async function submit(): Promise<void> {
         </div>
       </section>
     </div>
+
+    <LoginSuccessBrandIntro v-if="successIntroVisible" @complete="finishSuccessIntro" />
   </div>
 </template>

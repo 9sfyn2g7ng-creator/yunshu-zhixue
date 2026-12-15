@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: yunshu-zhixue-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    # 本项目使用 JWT + 自定义登录入口，不需要默认的内存用户。
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  mail:
+    # 邮件验证码；未配置 host 时不启用邮件发送，开发环境使用日志验证码
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.ssl.enable: ${MAIL_SSL:true}
+  datasource:
+    # 开发默认值在 application-dev.yml；生产必须由环境变量注入。
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 5
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 2s
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
+  jwt:
+    issuer: yunshu-zhixue
+    student-secret: ${JWT_STUDENT_SECRET:}
+    admin-secret: ${JWT_ADMIN_SECRET:}
+    access-ttl: ${JWT_ACCESS_TTL:2h}
+    refresh-ttl: ${JWT_REFRESH_TTL:7d}
+  auth:
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+    student-cookie-name: ${STUDENT_REFRESH_COOKIE:ys_student_refresh}
+    admin-cookie-name: ${ADMIN_REFRESH_COOKIE:ys_admin_refresh}
+    student-cookie-path: /api/v1/auth
+    admin-cookie-path: /api/v1/admin/auth
+    dev-fixed-code: ${DEV_FIXED_CODE:}
+    verification:
+      sms-enabled: ${AUTH_SMS_ENABLED:false}
+      sms-provider: ${AUTH_SMS_PROVIDER:dysms}
+      sms-access-key-id: ${AUTH_SMS_ACCESS_KEY_ID:}
+      sms-access-key-secret: ${AUTH_SMS_ACCESS_KEY_SECRET:}
+      sms-sign-name: ${AUTH_SMS_SIGN_NAME:}
+      sms-template-code: ${AUTH_SMS_TEMPLATE_CODE:}
+      sms-region-id: ${AUTH_SMS_REGION_ID:cn-hangzhou}
+      pns-endpoint: ${AUTH_PNS_ENDPOINT:dypnsapi.aliyuncs.com}
+      pns-scheme-name: ${AUTH_PNS_SCHEME_NAME:}
+      pns-sign-name: ${AUTH_PNS_SIGN_NAME:}
+      pns-template-code: ${AUTH_PNS_TEMPLATE_CODE:}
+      pns-template-param: ${AUTH_PNS_TEMPLATE_PARAM:}
+      email-enabled: ${AUTH_EMAIL_ENABLED:false}
+      email-from: ${AUTH_EMAIL_FROM:}
+  crypto:
+    aes-key: ${CONTACT_AES_KEY:}
+    hmac-key: ${CONTACT_HMAC_KEY:}
+  storage:
+    # 开发默认值在 application-dev.yml；生产必须由环境变量注入。
+    endpoint: ${S3_ENDPOINT:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    bucket: ${S3_BUCKET:}
+    region: ${S3_REGION:us-east-1}
+    presign-ttl: ${S3_PRESIGN_TTL:10m}
+  seed:
+    enabled: ${SEED_ENABLED:false}
+    admin-account: ${SEED_ADMIN_ACCOUNT:admin}
+    admin-password: ${SEED_ADMIN_PASSWORD:}
+    student-phone: ${SEED_STUDENT_PHONE:13800000000}
+    student-password: ${SEED_STUDENT_PASSWORD:Student@123}
+  ai:
+    # OpenAI 兼容接口；未配置或调用失败时面试自动回退到规则评分
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:}
+    # 题目截图识别用视觉模型；未配置时回退到 model，但文本模型通常不支持读图
+    vision-model: ${AI_VISION_MODEL:qwen3-vl-plus}
+    timeout: ${AI_TIMEOUT:45s}
+  pdf:
+    # 可选：自定义中文字体文件；留空时依次尝试内置字体、Windows/ Linux 常见字体
+    font-path: ${PDF_FONT_PATH:}
+
+logging:
+  level:
+    root: INFO
+    com.yunshu.zhixue: INFO
+  file:
+    name: ${LOG_FILE:logs/app.log}

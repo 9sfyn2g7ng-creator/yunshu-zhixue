@@ -11,22 +11,33 @@ import {
   Cpu,
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { fetchStudentHome, markCourseCompleted, recordCourseView } from '@/api/studentHome'
+import {
+  fetchStudentHome,
+  fetchStudyPlan,
+  markCourseCompleted,
+  recordCourseView,
+} from '@/api/studentHome'
 import CourseCover from '@/components/common/CourseCover.vue'
 import CourseEpisodeDialog from '@/components/student/CourseEpisodeDialog.vue'
+import CourseFavoriteButton from '@/components/student/CourseFavoriteButton.vue'
+import CourseNoteButton from '@/components/student/CourseNoteButton.vue'
+import CourseNoteDialog from '@/components/student/CourseNoteDialog.vue'
 import { useAuthStore } from '@/stores/auth'
 import { describeApiError } from '@/types/api/common'
 import { episodeLabel, withBilibiliPage } from '@/utils/course'
-import type { StudentHome, StudentHomeCourse } from '@/types/api/home'
+import type { StudentHome, StudentHomeCourse, StudyPlan } from '@/types/api/home'
 
 const router = useRouter()
 const auth = useAuthStore()
 
 const home = ref<StudentHome | null>(null)
+const studyPlan = ref<StudyPlan | null>(null)
 const loading = ref(false)
 const marking = ref(false)
 const episodeDialogVisible = ref(false)
 const episodeCourse = ref<StudentHomeCourse | null>(null)
+const noteDialogVisible = ref(false)
+const noteCourse = ref<StudentHomeCourse | null>(null)
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -38,7 +49,7 @@ const greeting = computed(() => {
 const nickname = computed(() => auth.student?.nickname || '同学')
 const continueLearning = computed(() => home.value?.continue_learning ?? null)
 const directions = computed(() => home.value?.directions ?? [])
-const recommended = computed(() => (home.value?.recommended_courses ?? []).slice(0, 4))
+const recommended = computed(() => (home.value?.recommended_courses ?? []).slice(0, 6))
 const summary = computed(() => home.value?.summary ?? {
   completed_courses: 0,
   practice_count: 0,
@@ -56,7 +67,7 @@ const heroStats = computed(() => [
     key: 'practice',
     value: summary.value.practice_count,
     label: '刷题记录',
-    to: '/practice?focus=history',
+    to: '/practice/records',
   },
   {
     key: 'wrong',
@@ -77,13 +88,18 @@ const continueLabel = computed(() => {
   return page ? `继续学习 · 第 ${page} 集` : '继续学习'
 })
 const ringStyle = computed(() => ({
-  background: `conic-gradient(from 0deg, #ba94fb 0deg, #8bd3f8 ${(stagePct.value / 100) * 360}deg, #3b4a69 0deg)`,
+  background: `conic-gradient(from 0deg, #38bdf8 0deg, #5eead4 ${(stagePct.value / 100) * 360}deg, #dbeaf7 ${(stagePct.value / 100) * 360}deg 360deg)`,
 }))
 
 async function loadHome(): Promise<void> {
   loading.value = true
   try {
-    home.value = await fetchStudentHome()
+    const [data, plan] = await Promise.all([
+      fetchStudentHome(),
+      fetchStudyPlan().catch(() => null),
+    ])
+    home.value = data
+    studyPlan.value = plan
   } catch (error) {
     ElMessage.error(describeApiError(error))
   } finally {
@@ -102,6 +118,11 @@ function openCourse(course: StudentHomeCourse): void {
 function openEpisodeDialog(course: StudentHomeCourse): void {
   episodeCourse.value = course
   episodeDialogVisible.value = true
+}
+
+function openNoteDialog(course: StudentHomeCourse): void {
+  noteCourse.value = course
+  noteDialogVisible.value = true
 }
 
 function launchCourse(course: StudentHomeCourse, page?: number): void {
@@ -163,6 +184,7 @@ onMounted(loadHome)
 
 <template>
   <div class="page home-page" v-loading="loading">
+    <main class="home-main-column">
     <section class="home-hero surface-card">
       <div class="hero-copy">
         <div class="eyebrow">{{ continueLearning ? '继续学习' : '开始学习' }}</div>
@@ -252,29 +274,123 @@ onMounted(loadHome)
         <p>三条学习方向，按阶段推进；进度由你自己标记。</p>
       </div>
 
-          <div class="hero-meta">
-            <button
-              v-for="stat in heroStats"
-              :key="stat.key"
-              type="button"
-              class="hero-stat"
-              :aria-label="`${stat.label}：${stat.value}`"
-              @click="router.push(stat.to)"
-            >
-              <strong>{{ stat.value }}</strong>
-              <span>{{ stat.label }}</span>
-            </button>
-          </div>
+      <div class="hero-meta">
+        <button
+          v-for="stat in heroStats"
+          :key="stat.key"
+          type="button"
+          class="hero-stat"
+          :aria-label="`${stat.label}：${stat.value}`"
+          @click="router.push(stat.to)"
+        >
+          <strong>{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </button>
+      </div>
     </section>
 
     <section class="home-section">
       <div class="section-head">
         <div>
-          <h2>学习方向</h2>
-          <p>三条路线，按阶段推进，不强制学习顺序</p>
+          <h2>推荐课程</h2>
         </div>
-        <el-button link @click="router.push('/paths')">
-          查看全部
+      </div>
+
+      <div v-if="recommended.length" class="course-grid">
+        <article
+          v-for="course in recommended"
+          :key="course.id"
+          class="course-card surface-card"
+          role="button"
+          tabindex="0"
+          @click="openCourse(course)"
+          @keydown.enter="openCourse(course)"
+        >
+          <div class="course-cover">
+            <CourseCover
+              :src="course.cover_url"
+              :alt="course.name"
+              :fallback-text="initials(course.name)"
+            />
+            <span class="course-play" aria-hidden="true"><el-icon :size="28"><VideoPlay /></el-icon></span>
+            <span class="course-difficulty">{{ difficultyLabel(course.difficulty) }}</span>
+            <span v-if="course.is_completed" class="course-done">已学完</span>
+            <CourseFavoriteButton v-model="course.is_favorited" :course-id="course.id" />
+            <CourseNoteButton @open="openNoteDialog(course)" />
+          </div>
+          <div class="course-body">
+            <h3>{{ course.name }}</h3>
+            <p class="course-path">{{ course.direction_name }} · {{ course.stage_name }}</p>
+            <p v-if="course.last_page" class="course-resume">
+              {{ episodeLabel(course.last_page, course.video_count) }}
+            </p>
+            <div class="course-meta">
+              <span>{{ formatDuration(course.duration_seconds) }}</span>
+              <span>{{ course.video_count }} P</span>
+              <span>{{ course.up_name || '—' }}</span>
+            </div>
+            <div v-if="course.tags?.length" class="course-tags">
+              <el-tag v-for="tag in course.tags.slice(0, 3)" :key="tag" size="small" effect="plain">
+                {{ tag }}
+              </el-tag>
+            </div>
+          </div>
+        </article>
+      </div>
+      <el-empty v-else-if="!loading" description="暂无推荐课程" :image-size="60" />
+    </section>
+    </main>
+
+    <aside class="home-side-column" aria-label="学习计划与快捷入口">
+    <section v-if="studyPlan" class="study-plan-card surface-card">
+      <div class="study-plan-head">
+        <div>
+          <span class="eyebrow">本周学习计划</span>
+          <h2>
+            已学习 {{ studyPlan.week.study_days }} 天
+            <span>·</span>
+            连续 {{ studyPlan.streak.current_days }} 天
+          </h2>
+        </div>
+        <el-button link @click="router.push('/my-learning?tab=plan')">
+          调整目标
+          <el-icon class="el-icon--right"><ArrowRight /></el-icon>
+        </el-button>
+      </div>
+
+      <div class="study-plan-grid">
+        <div class="study-plan-item">
+          <div class="study-plan-label">
+            <span>学习天数</span>
+            <strong>{{ studyPlan.week.study_days }} / {{ studyPlan.weekly_days }} 天</strong>
+          </div>
+          <el-progress :percentage="studyPlan.week.days_percent" :show-text="false" :stroke-width="7" color="#2f7cf6" />
+        </div>
+        <div class="study-plan-item">
+          <div class="study-plan-label">
+            <span>完成课程</span>
+            <strong>{{ studyPlan.week.completed_courses }} / {{ studyPlan.weekly_courses }} 门</strong>
+          </div>
+          <el-progress :percentage="studyPlan.week.courses_percent" :show-text="false" :stroke-width="7" color="#5eead4" />
+        </div>
+        <div class="study-plan-item">
+          <div class="study-plan-label">
+            <span>历史最长连续</span>
+            <strong>{{ studyPlan.streak.longest_days }} 天</strong>
+          </div>
+          <div class="study-plan-note">每周目标 {{ studyPlan.weekly_days }} 天 · {{ studyPlan.weekly_courses }} 门课</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section home-directions-section">
+      <div class="section-head">
+        <div>
+          <h2>学习方向</h2>
+          <p>按阶段推进，自主选择路线</p>
+        </div>
+        <el-button link @click="router.push('/paths')" aria-label="查看全部学习方向">
+          全部
           <el-icon class="el-icon--right"><ArrowRight /></el-icon>
         </el-button>
       </div>
@@ -317,53 +433,6 @@ onMounted(loadHome)
       <el-empty v-else-if="!loading" description="暂无已上架的学习方向" :image-size="60" />
     </section>
 
-    <section class="home-section">
-      <div class="section-head">
-        <div>
-          <h2>推荐课程</h2>
-        </div>
-      </div>
-
-      <div v-if="recommended.length" class="course-grid">
-        <button
-          v-for="course in recommended"
-          :key="course.id"
-          type="button"
-          class="course-card surface-card"
-          @click="openCourse(course)"
-        >
-          <div class="course-cover">
-            <CourseCover
-              :src="course.cover_url"
-              :alt="course.name"
-              :fallback-text="initials(course.name)"
-            />
-            <span class="course-play" aria-hidden="true"><el-icon :size="28"><VideoPlay /></el-icon></span>
-            <span class="course-difficulty">{{ difficultyLabel(course.difficulty) }}</span>
-            <span v-if="course.is_completed" class="course-done">已学完</span>
-          </div>
-          <div class="course-body">
-            <h3>{{ course.name }}</h3>
-            <p class="course-path">{{ course.direction_name }} · {{ course.stage_name }}</p>
-            <p v-if="course.last_page" class="course-resume">
-              {{ episodeLabel(course.last_page, course.video_count) }}
-            </p>
-            <div class="course-meta">
-              <span>{{ formatDuration(course.duration_seconds) }}</span>
-              <span>{{ course.video_count }} P</span>
-              <span>{{ course.up_name || '—' }}</span>
-            </div>
-            <div v-if="course.tags?.length" class="course-tags">
-              <el-tag v-for="tag in course.tags.slice(0, 3)" :key="tag" size="small" effect="plain">
-                {{ tag }}
-              </el-tag>
-            </div>
-          </div>
-        </button>
-      </div>
-      <el-empty v-else-if="!loading" description="暂无推荐课程" :image-size="60" />
-    </section>
-
     <section class="quick-grid">
       <button type="button" class="quick-card surface-card" @click="router.push('/practice')">
         <span class="quick-icon brand"><el-icon :size="22"><EditPen /></el-icon></span>
@@ -390,12 +459,14 @@ onMounted(loadHome)
         <el-icon class="quick-arrow"><ArrowRight /></el-icon>
       </button>
     </section>
+    </aside>
 
     <CourseEpisodeDialog
       v-model="episodeDialogVisible"
       :course="episodeCourse"
       @confirm="confirmEpisode"
     />
+    <CourseNoteDialog v-model="noteDialogVisible" :course="noteCourse" />
   </div>
 </template>
 

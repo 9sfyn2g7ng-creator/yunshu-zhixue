@@ -63,6 +63,17 @@ export interface InterviewQuestionQueryParams {
   page_size?: number
 }
 
+export interface ParsedQuestion {
+  type: 'single' | 'multiple' | 'judgment' | 'short'
+  stem: string
+  options: string[]
+  answer: number | number[] | string
+  explanation: string | null
+  difficulty: 'basic' | 'advanced'
+  score_points: string[]
+  warnings: string[]
+}
+
 export interface QuestionPayload {
   course_id: string
   type: string

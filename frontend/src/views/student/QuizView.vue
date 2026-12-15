@@ -735,7 +735,13 @@ onBeforeUnmount(() => {
   color: var(--ink-3);
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.nav-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-100);
+  box-shadow: var(--shadow-xs);
 }
 
 .nav-item.answered {
@@ -749,6 +755,11 @@ onBeforeUnmount(() => {
   background: var(--el-color-primary-dark-2);
   color: #fff;
   box-shadow: 0 4px 12px rgba(42, 120, 214, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item { transition: none; }
+  .nav-item:hover { transform: none; }
 }
 
 .side-actions {

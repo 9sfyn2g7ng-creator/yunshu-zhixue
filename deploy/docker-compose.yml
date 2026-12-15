@@ -1,0 +1,194 @@
+# ============================================================
+# 云枢智学 · 生产环境编排
+# MySQL / Redis / MinIO / 后端 / 前端（Nginx）
+#
+# 使用：
+#   cp deploy/.env.prod.example deploy/.env.prod
+#   # 修改域名、密码、密钥
+#   docker compose --env-file deploy/.env.prod -f deploy/docker-compose.yml up -d --build
+#
+# HTTPS 建议在宿主机使用 Nginx / Caddy / 云负载均衡终止 TLS，
+# 再反代到 frontend 的 80（学员端）和 8081（管理端）。
+# ============================================================
+
+name: yunshu-zhixue-prod
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: yunshu-prod-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 只在数据卷为空时执行基础表结构；后续增量走 Flyway
+      - ../scripts/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    networks:
+      - prod
+
+  redis:
+    image: redis:7-alpine
+    container_name: yunshu-prod-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - prod
+
+  minio:
+    image: minio/minio:latest
+    container_name: yunshu-prod-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    ports:
+      # 默认仅本机可访问；通过 HTTPS 反代给浏览器。需要直连时设置 MINIO_BIND=0.0.0.0
+      - "${MINIO_BIND:-127.0.0.1}:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - prod
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: yunshu-prod-minio-init
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done
+        until mc mb --ignore-existing "local/$$S3_BUCKET"; do sleep 2; done
+        mc anonymous set none "local/$$S3_BUCKET"
+    networks:
+      - prod
+
+  backend:
+    build:
+      context: ../backend
+    container_name: yunshu-prod-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      JWT_STUDENT_SECRET: ${JWT_STUDENT_SECRET}
+      JWT_ADMIN_SECRET: ${JWT_ADMIN_SECRET}
+      CONTACT_AES_KEY: ${CONTACT_AES_KEY}
+      CONTACT_HMAC_KEY: ${CONTACT_HMAC_KEY}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_VISION_MODEL: ${AI_VISION_MODEL:-qwen3-vl-plus}
+      AI_TIMEOUT: ${AI_TIMEOUT:-20s}
+      AUTH_SMS_ENABLED: ${AUTH_SMS_ENABLED:-false}
+      AUTH_SMS_PROVIDER: ${AUTH_SMS_PROVIDER:-dysms}
+      AUTH_SMS_ACCESS_KEY_ID: ${AUTH_SMS_ACCESS_KEY_ID:-}
+      AUTH_SMS_ACCESS_KEY_SECRET: ${AUTH_SMS_ACCESS_KEY_SECRET:-}
+      AUTH_SMS_SIGN_NAME: ${AUTH_SMS_SIGN_NAME:-}
+      AUTH_SMS_TEMPLATE_CODE: ${AUTH_SMS_TEMPLATE_CODE:-}
+      AUTH_SMS_REGION_ID: ${AUTH_SMS_REGION_ID:-cn-hangzhou}
+      AUTH_PNS_ENDPOINT: ${AUTH_PNS_ENDPOINT:-dypnsapi.aliyuncs.com}
+      AUTH_PNS_SCHEME_NAME: ${AUTH_PNS_SCHEME_NAME:-}
+      AUTH_PNS_SIGN_NAME: ${AUTH_PNS_SIGN_NAME:-}
+      AUTH_PNS_TEMPLATE_CODE: ${AUTH_PNS_TEMPLATE_CODE:-}
+      AUTH_PNS_TEMPLATE_PARAM: ${AUTH_PNS_TEMPLATE_PARAM:-}
+      AUTH_EMAIL_ENABLED: ${AUTH_EMAIL_ENABLED:-false}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SSL: ${MAIL_SSL:-true}
+      SEED_ENABLED: ${SEED_ENABLED:-false}
+      SEED_ADMIN_ACCOUNT: ${SEED_ADMIN_ACCOUNT:-admin}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_STUDENT_PHONE: ${SEED_STUDENT_PHONE:-}
+      SEED_STUDENT_PASSWORD: ${SEED_STUDENT_PASSWORD:-}
+    networks:
+      - prod
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: yunshu-prod-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # 使用宿主机 TLS 反代时建议设为 127.0.0.1:18080 / 127.0.0.1:18081
+      - "${STUDENT_BIND:-0.0.0.0}:${STUDENT_HTTP_PORT:-80}:80"
+      - "${ADMIN_BIND:-0.0.0.0}:${ADMIN_HTTP_PORT:-8081}:8081"
+    networks:
+      - prod
+
+volumes:
+  mysql_data:
+  redis_data:
+  minio_data:
+
+networks:
+  prod:
+    name: yunshu-prod
+    driver: bridge

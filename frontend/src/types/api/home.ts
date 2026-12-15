@@ -17,6 +17,10 @@ export interface StudentHomeCourse {
   stage_name: string
   direction_id: string
   direction_name: string
+  is_favorited: boolean
+  favorited_at: string | null
+  last_viewed_at: string | null
+  completed_at: string | null
 }
 
 export interface StudentHomeDirection {
@@ -68,4 +72,36 @@ export interface LearningRecordUpdateResult {
   completed_at: string | null
   last_viewed_at: string | null
   progress: LearningProgress | null
+}
+
+export interface StudyPlanWeek {
+  start_date: string
+  end_date: string
+  study_days: number
+  completed_courses: number
+  days_percent: number
+  courses_percent: number
+}
+
+export interface StudyPlan {
+  weekly_days: number
+  weekly_courses: number
+  week: StudyPlanWeek
+  streak: {
+    current_days: number
+    longest_days: number
+  }
+}
+
+export interface CourseNote {
+  course: StudentHomeCourse
+  content: string
+  page: number | null
+  updated_at: string | null
+}
+
+export interface CourseNoteDetail {
+  content: string
+  page: number | null
+  updated_at: string | null
 }

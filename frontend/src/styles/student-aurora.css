@@ -1,177 +1,200 @@
-/* 学员入口独立主题；根节点变量同时覆盖传送到 body 的弹层。 */
+/* 学员端沿用统一的浅色 SaaS 视觉变量。 */
 html.student-aurora {
-  color-scheme: dark;
-  --student-header-bg: rgb(13 20 41 / 94%);
-  --student-header-border: rgb(181 166 250 / 24%);
-  --student-nav-text: #dbe3fb;
-  --student-nav-hover: #2b3450;
-  --student-nav-active: #6350a7;
-  --student-footer-bg: rgb(13 20 41 / 92%);
-  --brand: #b9a1ff;
-  --brand-50: #29284c;
-  --brand-100: #514775;
-  --brand-700: #d2bfff;
-  --brand-800: #e2d6ff;
-  --aqua: #6ee4d6;
-  --aqua-50: #173638;
-  --violet: #c3a5ff;
-  --violet-50: #302744;
-  --accent: #ffac91;
-  --accent-50: #3d2c31;
-  --yellow: #f4d18b;
-  --yellow-50: #383125;
-  --red: #ff9da9;
-  --red-50: #3e2937;
-  --ink: #f3f4ff;
-  --ink-2: #d4d9ed;
-  --ink-3: #aab6d3;
-  --muted: #aab6d3;
-  --line: #3c4666;
-  --line-2: #2b3550;
-  --surface: #18213a;
-  --surface-2: #202b46;
-  --bg: #0d1429;
-  --bg-warm: #121b30;
-  --navy: #f3f4ff;
-  --navy-2: #202b46;
-  --shadow-xs: inset 0 1px 0 rgb(255 255 255 / 5%);
-  --shadow-sm: 0 8px 24px rgb(0 0 0 / 16%);
-  --shadow-md: 0 16px 38px rgb(0 0 0 / 28%);
-  --focus-ring: 0 0 0 3px rgb(185 161 255 / 35%);
-  --el-color-primary: #a086f5;
-  --el-color-primary-light-3: #b9a3ff;
-  --el-color-primary-light-5: #7766a9;
-  --el-color-primary-light-7: #50436f;
-  --el-color-primary-light-8: #3b345b;
-  --el-color-primary-light-9: #292640;
-  --el-color-primary-dark-2: #8061d6;
-  --el-color-success: #65d7b7;
-  --el-color-success-light-9: #17372f;
-  --el-color-success-light-8: #285343;
-  --el-color-warning: #f4d18b;
-  --el-color-warning-light-9: #383125;
-  --el-color-warning-light-8: #665534;
-  --el-color-danger: #ff9da9;
-  --el-color-danger-light-9: #3e2937;
-  --el-color-danger-light-8: #6a3d4b;
-  --el-color-info: #bac3db;
-  --el-color-info-light-9: #283148;
-  --el-color-info-light-8: #424e67;
-  --el-bg-color-overlay: #1c2540;
-  --el-border-color-dark: #56617d;
-  --el-border-color-extra-light: #27324b;
-  --el-text-color-disabled: #7e8ba8;
-  --el-fill-color: #27324c;
-  --el-fill-color-dark: #303d59;
-  --el-fill-color-darker: #3c4a68;
-  --el-fill-color-extra-light: #1c263f;
-  --el-disabled-bg-color: #222c42;
-  --el-disabled-text-color: #7e8ba8;
-  --el-mask-color: rgb(13 20 41 / 82%);
-  --el-mask-color-extra-light: rgb(13 20 41 / 45%);
-  --el-overlay-color-lighter: rgb(3 7 20 / 70%);
+  color-scheme: light;
+  --student-header-bg: #ffffff;
+  --student-header-border: #eceaf4;
+  --student-nav-text: #5e6170;
+  --student-nav-hover: #eef7ff;
+  --student-nav-active: #e6f2ff;
+  --student-footer-bg: #ffffff;
+  --brand: #2f7cf6;
+  --brand-50: #eaf4ff;
+  --brand-100: #d7eaff;
+  --brand-700: #1d5fc4;
+  --brand-800: #174a9c;
+  --aqua: #0d9488;
+  --aqua-50: #e6fffb;
+  --violet: #0ea5e9;
+  --violet-50: #e6f7ff;
+  --accent: #0ea5e9;
+  --accent-50: #e6f7ff;
+  --yellow: #b97832;
+  --yellow-50: #fff3e5;
+  --red: #cc656b;
+  --red-50: #fff0f0;
+  --ink: #17243a;
+  --ink-2: #40516a;
+  --ink-3: #718096;
+  --muted: #8491a3;
+  --line: #e9e8f0;
+  --line-2: #f0eff5;
+  --surface: #ffffff;
+  --surface-2: #f6fbff;
+  --bg: #eef8ff;
+  --bg-warm: #f4fbff;
+  --aurora-page: linear-gradient(135deg, #e9f6ff 0%, #e0f1ff 48%, #e7fff7 100%);
+  --aurora-panel: linear-gradient(135deg, #e8f7ff 0%, #dcefff 48%, #e6fff6 100%);
+  --aurora-card: linear-gradient(135deg, #ffffff 0%, #fbfeff 58%, #f8fffc 100%);
+  --navy: #17243a;
+  --navy-2: #26364f;
+  --shadow-xs: 0 1px 2px rgb(23 36 58 / 4%);
+  --shadow-sm: 0 4px 14px rgb(23 36 58 / 5%);
+  --shadow-md: 0 12px 30px rgb(23 36 58 / 8%);
+  --focus-ring: 0 0 0 3px rgb(47 124 246 / 20%);
+  --el-color-primary: #2f7cf6;
+  --el-color-primary-light-3: #6aa6f8;
+  --el-color-primary-light-5: #97c1fb;
+  --el-color-primary-light-7: #c4ddfd;
+  --el-color-primary-light-8: #d9e9fe;
+  --el-color-primary-light-9: var(--brand-50);
+  --el-color-primary-dark-2: #1d5fc4;
+  --el-color-success: #0d9488;
+  --el-color-success-light-9: #e6fffb;
+  --el-color-success-light-8: #c9fbf2;
+  --el-color-warning: #b45309;
+  --el-color-warning-light-9: #fdf6e6;
+  --el-color-warning-light-8: #fbe9c4;
+  --el-color-danger: #d03b3b;
+  --el-color-danger-light-9: #fbebeb;
+  --el-color-danger-light-8: #f5cccc;
+  --el-color-info: #5c7893;
+  --el-color-info-light-9: #eef6fd;
+  --el-color-info-light-8: #d9e9f6;
+  --el-bg-color-overlay: #ffffff;
+  --el-border-color-dark: #b8d4ed;
+  --el-border-color-extra-light: #e7f2fb;
+  --el-text-color-disabled: #9ab3c9;
+  --el-fill-color: #eef6fd;
+  --el-fill-color-dark: #e2eef9;
+  --el-fill-color-darker: #d5e6f5;
+  --el-fill-color-extra-light: #f4faff;
+  --el-disabled-bg-color: #eef3f8;
+  --el-disabled-text-color: #9ab3c9;
+  --el-mask-color: rgb(238 247 255 / 82%);
+  --el-mask-color-extra-light: rgb(238 247 255 / 45%);
+  --el-overlay-color-lighter: rgb(15 43 70 / 35%);
 }
 
 .student-aurora body { background: var(--bg); }
-.student-aurora .skip-link { background: #252747; color: #fff; }
+.student-aurora .skip-link { background: #0f2b46; color: #fff; }
 .student-aurora .student-shell {
   isolation: isolate;
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 680px at 10% -8%, rgb(56 189 248 / 12%), transparent 62%),
+    radial-gradient(900px 620px at 92% 0%, rgb(94 234 212 / 10%), transparent 64%),
+    var(--aurora-page);
   animation: none;
 }
 .student-aurora .student-shell::before {
   content: '';
   position: fixed;
-  inset: -4%;
+  inset: -8%;
   z-index: -1;
   pointer-events: none;
-  background: url('../assets/theme/aurora.png') center top / cover no-repeat;
-  opacity: 0.3;
-  animation: aurora-drift 20s ease-in-out infinite alternate;
+  display: none;
 }
-.student-aurora .user-chip { background: rgb(40 49 76 / 70%); }
+.student-aurora .user-chip { background: rgb(255 255 255 / 88%); }
 .student-aurora .page { max-width: 1440px; }
 .student-aurora :where(.surface-card) {
-  background: rgb(37 47 76 / 76%);
-  border-color: rgb(155 169 216 / 32%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 10px 32px rgb(0 0 0 / 12%);
+  background: var(--aurora-card);
+  border-color: rgb(47 124 246 / 16%);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 20px rgb(24 64 120 / 8%);
 }
 .student-aurora .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   color: #fff;
-  background: #7954ce;
-  border-color: #c0a1ff;
-  box-shadow: inset 0 1px 8px rgb(222 195 255 / 24%), 0 4px 20px rgb(137 80 230 / 25%);
+  background: linear-gradient(135deg, #2f7cf6, #0ea5e9);
+  border-color: #5aa8f8;
+  box-shadow: 0 6px 18px rgb(47 124 246 / 22%);
 }
 .student-aurora .el-button--primary:not(.is-disabled):hover {
-  box-shadow: inset 0 1px 8px rgb(222 195 255 / 30%), 0 6px 24px rgb(137 80 230 / 38%);
+  box-shadow: 0 8px 24px rgb(47 124 246 / 32%);
 }
 .student-aurora .el-button.is-disabled { opacity: 0.55; box-shadow: none; }
-.student-aurora .page-title { font-size: 28px; }
+.student-aurora .page-title { font-size: 28px; color: var(--ink); }
 .student-aurora .el-dialog,
 .student-aurora .el-drawer { border: 1px solid var(--line); }
+
 .student-aurora .direction-hero,
 .student-aurora .interview-hero {
-  background: url('../assets/theme/aurora.png') center 35% / cover;
-  border-color: #68649a;
+  background:
+    radial-gradient(120% 140% at 10% 0%, rgb(125 211 252 / 30%), transparent 55%),
+    radial-gradient(90% 120% at 88% 14%, rgb(94 234 212 / 18%), transparent 60%),
+    var(--aurora-panel);
+  border-color: #cfe7f7;
+  color: var(--ink);
 }
 .student-aurora .hero-progress p,
-.student-aurora .hero-stats span { color: #bdc7e2; }
+.student-aurora .hero-stats span { color: var(--ink-3); }
+
+/* 登录 / 注册：浅蓝背景 + 白色玻璃卡 */
 .student-aurora .login-page {
-  --login-bg: #0d1429;
-  background: url('../assets/theme/aurora.png') center / cover fixed;
+  --login-bg: #f3f8ff;
+  background:
+    radial-gradient(720px 460px at 12% 10%, rgb(56 189 248 / 18%), transparent 62%),
+    radial-gradient(640px 420px at 88% 18%, rgb(94 234 212 / 14%), transparent 62%),
+    var(--aurora-page);
 }
-.student-aurora .auth-brand-panel {
-  background: url('../assets/theme/aurora.png') center / cover;
-}
-.student-aurora .login-page { position: relative; isolation: isolate; background: #0d1429; padding: 48px; --login-error: #ff9da9; }
+.student-aurora .login-page { position: relative; isolation: isolate; padding: 48px; --login-error: #d03b3b; }
 .student-aurora .login-page::before {
   content: '';
   position: fixed;
-  inset: -4%;
+  inset: -6%;
   z-index: -1;
   pointer-events: none;
-  background: url('../assets/theme/aurora.png') center / cover;
-  opacity: 0.85;
-  animation: aurora-drift 20s ease-in-out infinite alternate;
+  background:
+    radial-gradient(55% 70% at 16% 16%, rgb(56 189 248 / 18%), transparent 62%),
+    radial-gradient(45% 65% at 82% 22%, rgb(94 234 212 / 14%), transparent 60%),
+    radial-gradient(50% 70% at 50% 92%, rgb(125 211 252 / 12%), transparent 64%);
+  filter: blur(60px);
+  opacity: 0.8;
+  animation: aurora-drift 24s ease-in-out infinite alternate;
 }
 .student-aurora .login-shell { max-width: 1250px; grid-template-columns: minmax(0,1fr) minmax(440px,520px); gap: 80px; }
 .student-aurora .login-brand { align-self: stretch; padding: 24px 0 40px; gap: 48px; }
 .student-aurora .login-brand-copy { margin-top: auto; }
-.student-aurora .login-brand-copy h1 { font-size: clamp(34px,4vw,52px); font-weight: 700; line-height: 1.55; }
-.student-aurora .login-brand-copy p { font-size: 20px; color: #e0e6ff; letter-spacing: .15em; }
-.student-aurora .login-brand-footer { margin-top: auto; color: #b6c2de; }
-.student-aurora .login-logo-mark { color: #b088fb; background: transparent; }
-.student-aurora .login-logo-text { font-size: 28px; font-weight: 700; }
+.student-aurora .login-brand-copy h1 { color: var(--ink); font-size: clamp(34px,4vw,52px); font-weight: 700; line-height: 1.55; }
+.student-aurora .login-brand-copy p { font-size: 20px; color: var(--ink-3); letter-spacing: .15em; }
+.student-aurora .login-brand-footer { margin-top: auto; color: var(--muted); }
+.student-aurora .login-logo-mark { color: var(--brand); background: transparent; }
+.student-aurora .login-logo-text { color: var(--ink); font-size: 28px; font-weight: 700; }
 .student-aurora .login-card {
   max-width: 520px;
   padding: 44px;
-  background: rgb(20 31 57 / 80%);
-  border: 1px solid #8c96c7;
+  background: var(--aurora-card);
+  border: 1px solid #d7e9f8;
   border-radius: 24px;
   backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 24px rgb(128 179 243 / 15%), 0 20px 60px rgb(0 0 0 / 20%);
+  box-shadow: 0 20px 60px rgb(24 64 120 / 10%);
 }
-.student-aurora .login-title { font-size: 36px; font-weight: 700; }
-.student-aurora .login-subtitle { color: #cad4ed; margin-bottom: 34px; }
-.student-aurora .login-mode { display: flex; width: 100%; background: transparent; border: 0; border-bottom: 1px solid #4a5577; border-radius: 0; padding: 0; margin-bottom: 30px; }
+.student-aurora .login-title { color: var(--ink); font-size: 36px; font-weight: 700; }
+.student-aurora .login-subtitle { color: var(--ink-3); margin-bottom: 34px; }
+.student-aurora .login-mode { display: flex; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; margin-bottom: 30px; }
 .student-aurora .login-mode .el-radio-button { flex: 1; }
-.student-aurora .login-mode .el-radio-button__inner { width: 100%; border-radius: 0; padding: 15px 8px; background: transparent; color: #c8d1e9; border-bottom: 3px solid transparent; }
-.student-aurora .login-mode .el-radio-button.is-active .el-radio-button__inner { color: #f7f4ff; background: transparent; border-bottom-color: #b48dff; }
+.student-aurora .login-mode .el-radio-button__inner { width: 100%; border-radius: 0; padding: 15px 8px; background: transparent; color: var(--ink-3); border-bottom: 3px solid transparent; }
+.student-aurora .login-mode .el-radio-button.is-active .el-radio-button__inner { color: var(--brand-700); background: transparent; border-bottom-color: var(--brand); }
 .student-aurora .login-form .el-input__wrapper,
-.student-aurora .login-account-field { background: rgb(54 65 100 / 70%); border-color: #7581af; }
+.student-aurora .login-account-field { background: #f8fcff; border-color: var(--line); }
 .student-aurora .login-account-input .el-input__wrapper,
 .student-aurora .login-account-type .el-select__wrapper { background: transparent; }
 .student-aurora .login-form .el-input__wrapper.is-focus,
-.student-aurora .login-account-field:focus-within { border-color: #c2a6ff; box-shadow: var(--focus-ring); }
+.student-aurora .login-account-field:focus-within { border-color: var(--brand); box-shadow: var(--focus-ring); }
 .student-aurora .login-account-input .el-input__wrapper.is-focus { box-shadow: none; }
 .student-aurora .login-aux { margin: 12px 0 28px; }
-.student-aurora .login-aux a { color: #e5defb; }
-.student-aurora .login-aux a:hover { color: #c4a1ff; }
+.student-aurora .login-aux a { color: var(--brand-700); }
+.student-aurora .login-aux a:hover { color: var(--brand); }
 .student-aurora .login-page .login-submit { height: 54px; font-size: 17px; border-radius: 12px; }
-.student-aurora .login-trust { color: #c2cce3; border-top: 0; margin-top: 28px; }
-.student-aurora .auth-page { background: #0d1429 url('../assets/theme/aurora.png') center / cover; }
-.student-aurora .auth-brand-panel { background: transparent; }
-.student-aurora .auth-form-panel { background: rgb(20 31 57 / 84%); border-left: 1px solid #4b587a; }
+.student-aurora .login-trust { color: var(--muted); border-top: 0; margin-top: 28px; }
+.student-aurora .auth-page {
+  background:
+    radial-gradient(55% 70% at 16% 16%, rgb(56 189 248 / 16%), transparent 62%),
+    radial-gradient(45% 65% at 82% 22%, rgb(94 234 212 / 12%), transparent 60%),
+    var(--aurora-page);
+}
+.student-aurora .auth-brand-panel { background: transparent; color: var(--ink); }
+.student-aurora .auth-brand-panel h1 { color: var(--ink); }
+.student-aurora .auth-brand-panel p { color: var(--ink-3); }
+.student-aurora .auth-brand-panel .auth-brand-badge { color: var(--ink-2); }
+.student-aurora .auth-form-panel { background: rgb(255 255 255 / 90%); border-left: 1px solid var(--line); }
 
 /* 进场只使用 backwards，动画结束后不占用 hover 的 transform。 */
 @media (prefers-reduced-motion: no-preference) {

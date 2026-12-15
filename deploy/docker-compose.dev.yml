@@ -1,0 +1,142 @@
+# ============================================================
+# 云枢智学 · 本地开发基础设施
+# 仅包含 MySQL / Redis / SeaweedFS，应用（Spring Boot 后端、Vite 前端）在宿主机运行。
+# 用法见 deploy/README.md
+# ============================================================
+
+name: yunshu-zhixue-dev
+
+services:
+  # ----------------------------------------------------------
+  # MySQL 8.0：业务数据库
+  # 首次启动（数据卷为空）时自动执行 scripts/sql/schema.sql
+  # ----------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: yunshu-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-yunshu_dev_root_2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-yunshu_zhixue}
+      MYSQL_USER: ${MYSQL_USER:-yunshu_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-yunshu_dev_app_2026}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 只在数据卷为空时执行；后续结构变更走 Flyway
+      - ../scripts/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks:
+      - dev
+
+  # ----------------------------------------------------------
+  # Redis 7：验证码 / 限流 / 幂等 / 缓存 / 异步任务队列（框架待选型）
+  # appendonly + noeviction，避免队列数据被内存策略淘汰
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: yunshu-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_PASSWORD:-yunshu_dev_redis_2026}
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-yunshu_dev_redis_2026} --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - dev
+
+  # ----------------------------------------------------------
+  # SeaweedFS：开发环境 S3 兼容对象存储
+  # S3 API 8333 / Master UI 9333 / Filer 浏览 8888
+  # 生产按架构文档使用本地磁盘 / 后续对象存储，本服务仅开发用
+  # ----------------------------------------------------------
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: yunshu-seaweedfs
+    restart: unless-stopped
+    command:
+      - server
+      - -dir=/data
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3-config.json
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+      - "127.0.0.1:${S3_UI_PORT:-9333}:9333"
+      # Filer 文件浏览页（桶在 /buckets 下）
+      - "127.0.0.1:${FILER_PORT:-8888}:8888"
+    volumes:
+      - seaweedfs_data:/data
+      - ./seaweedfs/s3-config.json:/etc/seaweedfs/s3-config.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9333/cluster/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - dev
+
+  # ----------------------------------------------------------
+  # 一次性初始化：创建业务 Bucket 后退出
+  # ----------------------------------------------------------
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:latest
+    container_name: yunshu-seaweedfs-init
+    restart: "no"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-yunshu-zhixue}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        echo "s3.bucket.list" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888 > /tmp/buckets
+        if grep -q "$$S3_BUCKET" /tmp/buckets; then
+          echo "bucket $$S3_BUCKET already exists"
+        else
+          echo "s3.bucket.create -name $$S3_BUCKET" | weed shell -master=seaweedfs:9333 -filer=seaweedfs:8888
+          echo "bucket $$S3_BUCKET ready"
+        fi
+    networks:
+      - dev
+
+volumes:
+  mysql_data:
+  redis_data:
+  seaweedfs_data:
+
+networks:
+  dev:
+    name: yunshu-dev
+    driver: bridge

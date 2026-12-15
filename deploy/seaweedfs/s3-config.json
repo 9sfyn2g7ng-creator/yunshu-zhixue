@@ -1,0 +1,20 @@
+{
+  "identities": [
+    {
+      "name": "yunshu-dev",
+      "credentials": [
+        {
+          "accessKey": "yunshu_dev",
+          "secretKey": "yunshu_dev_secret_2026"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}

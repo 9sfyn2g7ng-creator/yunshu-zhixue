@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="dimension">
             <div class="dimension-head"><span>表达逻辑</span><strong>{{ formatScore(report.expression_score) }}</strong></div>
-            <el-progress :percentage="Number(report.expression_score)" :stroke-width="8" color="#6250d6" />
+            <el-progress :percentage="Number(report.expression_score)" :stroke-width="8" color="#0ea5e9" />
             <span class="weight">权重 25%</span>
           </div>
         </div>
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
   gap: 32px;
   padding: 32px 36px;
   background:
-    radial-gradient(640px 280px at 4% 0%, rgba(98, 80, 214, 0.1), transparent 60%),
+    radial-gradient(640px 280px at 4% 0%, rgba(47, 124, 246, 0.1), transparent 60%),
     var(--surface);
 }
 
@@ -547,7 +547,7 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(98, 80, 214, 0.1);
+  background: rgba(47, 124, 246, 0.1);
   color: var(--violet);
   font-size: 12px;
   font-weight: 650;
@@ -577,8 +577,8 @@ onBeforeUnmount(() => {
 }
 
 .review-block.follow-up {
-  background: rgba(98, 80, 214, 0.05);
-  border-color: rgba(98, 80, 214, 0.18);
+  background: rgba(47, 124, 246, 0.05);
+  border-color: rgba(47, 124, 246, 0.18);
 }
 
 .block-title {

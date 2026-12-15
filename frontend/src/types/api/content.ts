@@ -106,6 +106,21 @@ export interface StagePayload {
   updated_at?: string
 }
 
+export interface BilibiliPreview {
+  bilibili_url: string
+  bvid: string | null
+  name: string | null
+  description: string | null
+  up_name: string | null
+  cover_url: string | null
+  cover_file_id: string | null
+  cover_image_url: string | null
+  duration_seconds: number | null
+  video_count: number
+  category: string | null
+  warnings: string[]
+}
+
 export interface CoursePayload {
   stage_id: string
   name: string
@@ -141,6 +156,7 @@ export interface ContentOptions {
     stage_name: string
     direction_id: string
     direction_name: string
+    cover_image_url: string | null
     status: string
     sort_order: number
   }>

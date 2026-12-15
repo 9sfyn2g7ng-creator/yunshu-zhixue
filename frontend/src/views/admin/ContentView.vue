@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ArrowDown, ArrowUp, InfoFilled, Plus, Search, Upload } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules, type UploadFile } from 'element-plus'
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue'
@@ -25,6 +26,7 @@ import {
   orderCourses,
   orderDirections,
   orderStages,
+  previewBilibiliCourse,
   publishCourse,
   publishDirection,
   publishStage,
@@ -58,12 +60,18 @@ const isSuperAdmin = computed(() => auth.admin?.role === 'super_admin')
 const isContentOperator = computed(() => auth.admin?.role === 'content_operator')
 const canEditContent = computed(() => isContentOperator.value || isSuperAdmin.value)
 
-const activeTab = ref<TabKey>('directions')
+const route = useRoute()
+const tabParam = route.query.tab
+const initialTab: TabKey =
+  tabParam === 'stages' || tabParam === 'courses' || tabParam === 'recommended'
+    ? tabParam
+    : 'directions'
+const activeTab = ref<TabKey>(initialTab)
 const tabs = [
   { key: 'directions' as const, label: '方向' },
   { key: 'stages' as const, label: '阶段' },
   { key: 'courses' as const, label: '课程' },
-  { key: 'recommended' as const, label: '首页推荐' },
+  { key: 'recommended' as const, label: '推荐视频' },
 ]
 const pageSize = 100
 
@@ -415,6 +423,7 @@ const courseForm = reactive({
 })
 
 const coverUploading = ref(false)
+const bilibiliLoading = ref(false)
 const coverDisplay = computed(() => courseForm.coverPreview || courseForm.coverUrl || '')
 const editingRejectReason = ref<string | null>(null)
 
@@ -493,6 +502,68 @@ async function handleCoverUpload(uploadFileItem: UploadFile): Promise<void> {
 function removeCover(): void {
   courseForm.coverFileId = null
   courseForm.coverPreview = ''
+}
+
+async function fetchBilibiliInfo(): Promise<void> {
+  const url = courseForm.bilibiliUrl.trim()
+  if (!url) {
+    ElMessage.warning('请先填写 B 站链接')
+    return
+  }
+  bilibiliLoading.value = true
+  try {
+    const data = await previewBilibiliCourse(url)
+    const keptName = Boolean(courseForm.name.trim())
+    const keptDescription = Boolean(courseForm.description.trim())
+    const keptCover = Boolean(courseForm.coverFileId || courseForm.coverUrl.trim())
+
+    courseForm.bilibiliUrl = data.bilibili_url
+    courseForm.bvid = data.bvid || courseForm.bvid
+    courseForm.upName = data.up_name || courseForm.upName
+    courseForm.durationSeconds = data.duration_seconds ?? courseForm.durationSeconds
+    courseForm.videoCount = data.video_count
+    if (!keptName && data.name) {
+      courseForm.name = data.name
+    }
+    if (!keptDescription && data.description) {
+      courseForm.description = data.description
+    }
+    if (data.cover_file_id && !keptCover) {
+      courseForm.coverFileId = data.cover_file_id
+      courseForm.coverPreview =
+        data.cover_image_url || `/api/v1/course-covers/${data.cover_file_id}`
+      courseForm.coverUrl = ''
+    } else if (data.cover_url && !keptCover) {
+      courseForm.coverUrl = data.cover_url
+    }
+
+    const kept = [
+      keptName ? '课程名称' : '',
+      keptDescription ? '课程简介' : '',
+      keptCover ? '封面' : '',
+    ].filter(Boolean)
+    ElMessage.success(
+      kept.length
+        ? `B 站信息已读取，保留了你已填写的${kept.join('、')}`
+        : 'B 站信息已读取并填充',
+    )
+    const warnings = [...(data.warnings || [])]
+    if (kept.length) {
+      warnings.push(`${kept.join('、')}未被覆盖，如需更新请先清空对应字段`)
+    }
+    if (warnings.length) {
+      ElMessage({
+        type: 'warning',
+        message: warnings.join('；'),
+        duration: 6000,
+        showClose: true,
+      })
+    }
+  } catch (error) {
+    ElMessage.error(describeApiError(error))
+  } finally {
+    bilibiliLoading.value = false
+  }
 }
 
 function resetCourseForm(): void {
@@ -854,6 +925,8 @@ const recommendedLoading = ref(false)
 const recommendedSaving = ref(false)
 const recommendedAddVisible = ref(false)
 const recommendedAddSelection = ref<string[]>([])
+const recommendedDragIndex = ref<number | null>(null)
+const recommendedOverIndex = ref<number | null>(null)
 
 const recommendedRows = computed(() => {
   const rows: ContentOptions['courses'] = []
@@ -911,6 +984,94 @@ function moveRecommended(index: number, delta: number): void {
   recommendedIds.value = next
 }
 
+function moveRecommendedTo(from: number, to: number): void {
+  const length = recommendedIds.value.length
+  if (from === to || from < 0 || from >= length || to < 0) return
+  const next = [...recommendedIds.value]
+  const [moved] = next.splice(from, 1)
+  next.splice(Math.min(to, next.length), 0, moved)
+  recommendedIds.value = next
+}
+
+function pinRecommended(index: number): void {
+  if (index <= 0) return
+  const next = [...recommendedIds.value]
+  const [pinned] = next.splice(index, 1)
+  next.unshift(pinned)
+  recommendedIds.value = next
+}
+
+function startRecommendedDrag(index: number, event: DragEvent): void {
+  recommendedDragIndex.value = index
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(index))
+  }
+}
+
+function recommendedRowFromEvent(event: DragEvent): HTMLTableRowElement | null {
+  const target = event.target as HTMLElement | null
+  const row = target?.closest('tr')
+  if (!row || !row.closest('tbody')) return null
+  return row as HTMLTableRowElement
+}
+
+function recommendedRowIndex(event: DragEvent): number | null {
+  const row = recommendedRowFromEvent(event)
+  if (!row) return null
+  const rows = Array.from(row.closest('tbody')?.children || []).filter(
+    (item) => item.tagName === 'TR',
+  )
+  const index = rows.indexOf(row)
+  return index >= 0 ? index : null
+}
+
+function onRecommendedDragOver(event: DragEvent): void {
+  if (recommendedDragIndex.value === null) return
+  recommendedOverIndex.value = recommendedRowIndex(event)
+}
+
+function onRecommendedDragLeave(event: DragEvent): void {
+  const current = event.currentTarget as HTMLElement | null
+  const related = event.relatedTarget as Node | null
+  if (current && related && current.contains(related)) return
+  recommendedOverIndex.value = null
+}
+
+function endRecommendedDrag(): void {
+  recommendedDragIndex.value = null
+  recommendedOverIndex.value = null
+}
+
+function dropRecommended(event: DragEvent): void {
+  event.preventDefault()
+  const from = recommendedDragIndex.value
+  const row = recommendedRowFromEvent(event)
+  if (from === null || from < 0 || !row) {
+    endRecommendedDrag()
+    return
+  }
+  const rows = Array.from(row.closest('tbody')?.children || []).filter(
+    (item) => item.tagName === 'TR',
+  )
+  const overIndex = rows.indexOf(row)
+  if (overIndex < 0) {
+    endRecommendedDrag()
+    return
+  }
+  const rect = row.getBoundingClientRect()
+  let target = overIndex + (event.clientY > rect.top + rect.height / 2 ? 1 : 0)
+  if (from < target) {
+    target -= 1
+  }
+  moveRecommendedTo(from, target)
+  endRecommendedDrag()
+}
+
+function recommendedRowClass({ rowIndex }: { rowIndex: number }): string {
+  return rowIndex === recommendedOverIndex.value ? 'is-drag-over' : ''
+}
+
 function removeRecommended(index: number): void {
   recommendedIds.value.splice(index, 1)
 }
@@ -952,7 +1113,15 @@ const newLabel = computed(() => {
 
 onMounted(() => {
   void loadOptions()
-  void loadDirections()
+  if (activeTab.value === 'stages') {
+    void loadStages()
+  } else if (activeTab.value === 'courses') {
+    void loadCourses()
+  } else if (activeTab.value === 'recommended') {
+    void loadRecommended()
+  } else {
+    void loadDirections()
+  }
 })
 </script>
 
@@ -1062,7 +1231,7 @@ onMounted(() => {
 
     <AdminToolbar v-else>
       <template #left>
-        <span class="muted">首页推荐最多 20 门已上架课程，顺序即学员端展示顺序。</span>
+        <span class="muted">首页推荐最多 20 门已上架课程，拖动右侧序号或使用按钮调整顺序，调整后点「保存推荐」生效。</span>
       </template>
       <template #right>
         <el-button v-if="isContentOperator" :icon="Plus" @click="openAddRecommended">
@@ -1387,9 +1556,28 @@ onMounted(() => {
     </section>
 
     <section v-else class="surface-card admin-log-card">
-      <el-table v-loading="recommendedLoading" :data="recommendedRows" class="admin-log-table">
-        <el-table-column label="顺序" width="80">
-          <template #default="{ $index }">{{ $index + 1 }}</template>
+      <div
+        class="recommend-table-wrap"
+        @dragover.prevent="onRecommendedDragOver"
+        @dragleave="onRecommendedDragLeave"
+        @drop="dropRecommended"
+      >
+      <el-table
+        v-loading="recommendedLoading"
+        :data="recommendedRows"
+        :row-class-name="recommendedRowClass"
+        class="admin-log-table"
+      >
+        <el-table-column label="封面" width="100">
+          <template #default="{ row }">
+            <div class="recommend-cover">
+              <CourseCover
+                :src="row.cover_image_url"
+                :alt="row.name"
+                :fallback-text="row.name.slice(0, 1)"
+              />
+            </div>
+          </template>
         </el-table-column>
         <el-table-column label="课程" min-width="260">
           <template #default="{ row }">
@@ -1408,8 +1596,26 @@ onMounted(() => {
             <el-tag size="small" type="success" effect="light">{{ statusLabel(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column v-if="isContentOperator" label="操作" width="220">
+        <el-table-column label="顺序" width="90">
           <template #default="{ $index }">
+            <span
+              v-if="isContentOperator"
+              class="order-number"
+              draggable="true"
+              title="拖动调整顺序"
+              @dragstart="startRecommendedDrag($index, $event)"
+              @dragend="endRecommendedDrag"
+            >
+              {{ $index + 1 }}
+            </span>
+            <span v-else class="mono">{{ $index + 1 }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column v-if="isContentOperator" label="操作" width="300">
+          <template #default="{ $index }">
+            <el-button link type="primary" :disabled="$index === 0" @click="pinRecommended($index)">
+              置顶
+            </el-button>
             <el-button link :disabled="$index === 0" @click="moveRecommended($index, -1)">上移</el-button>
             <el-button
               link
@@ -1427,8 +1633,9 @@ onMounted(() => {
           </el-empty>
         </template>
       </el-table>
+      </div>
       <div class="admin-table-foot">
-        <span>共 {{ recommendedIds.length }} 门 · 仅允许选择已上架课程</span>
+        <span>共 {{ recommendedIds.length }} 门 · 拖动序号或置顶后点击「保存推荐」生效</span>
       </div>
     </section>
 
@@ -1541,7 +1748,24 @@ onMounted(() => {
           />
         </el-form-item>
         <el-form-item label="B 站链接" prop="bilibiliUrl">
-          <el-input v-model="courseForm.bilibiliUrl" maxlength="500" placeholder="https://www.bilibili.com/video/BV..." />
+          <div class="bilibili-link-field">
+            <el-input
+              v-model="courseForm.bilibiliUrl"
+              maxlength="500"
+              placeholder="https://www.bilibili.com/video/BV... 或 b23.tv 短链"
+              @keyup.enter="fetchBilibiliInfo"
+            />
+            <el-button
+              :loading="bilibiliLoading"
+              :disabled="bilibiliLoading || !courseForm.bilibiliUrl.trim()"
+              @click="fetchBilibiliInfo"
+            >
+              读取 B 站信息
+            </el-button>
+          </div>
+          <span class="bilibili-link-hint">
+            自动填充名称、简介、UP 主、封面、总时长、P 数；所属阶段、难度、是否必修、排序、标签仍需手动确认。
+          </span>
         </el-form-item>
         <div class="form-grid-2">
           <el-form-item label="BV 号">
@@ -1772,7 +1996,18 @@ onMounted(() => {
           :key="course.id"
           :label="`${course.name}（${course.direction_name} · ${course.stage_name}）`"
           :value="course.id"
-        />
+        >
+          <div class="add-course-option">
+            <div class="add-course-cover">
+              <CourseCover
+                :src="course.cover_image_url"
+                :alt="course.name"
+                :fallback-text="course.name.slice(0, 1)"
+              />
+            </div>
+            <span>{{ course.name }}（{{ course.direction_name }} · {{ course.stage_name }}）</span>
+          </div>
+        </el-option>
       </el-select>
       <p class="muted mt-12">最多 20 门；保存后在“首页推荐”列表中调整顺序。</p>
       <template #footer>
@@ -1786,6 +2021,66 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.recommend-cover {
+  width: 72px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.order-number {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  user-select: none;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.order-number:hover {
+  color: var(--brand);
+  background: var(--brand-50);
+}
+
+.order-number:active {
+  cursor: grabbing;
+}
+
+:deep(.admin-log-table tr.is-drag-over > td) {
+  background: var(--brand-50) !important;
+}
+
+:deep(.admin-log-table tr.is-drag-over > td:first-child) {
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.add-course-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.add-course-cover {
+  width: 48px;
+  height: 30px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.add-course-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .content-title {
   color: var(--ink);
   font-size: 13px;
@@ -1975,6 +2270,26 @@ onMounted(() => {
 .cover-hint {
   color: var(--muted);
   font-size: 12px;
+}
+
+.bilibili-link-field {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+}
+
+.bilibili-link-field :deep(.el-input) {
+  flex: 1;
+  min-width: 0;
+}
+
+.bilibili-link-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .detail-cover {

@@ -105,8 +105,26 @@ h3 {
 
 .surface-card:where(button, a):hover {
   border-color: var(--brand-100);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.el-dialog,
+.el-drawer {
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(23, 36, 58, 0.12);
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 9px;
+}
+
+.el-table {
+  --el-table-border-color: var(--line);
+  --el-table-header-bg-color: #f7f8fa;
+  --el-table-row-hover-bg-color: #f5f7fb;
 }
 
 .page-title {

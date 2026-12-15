@@ -318,7 +318,7 @@ onBeforeUnmount(() => {
             <el-tag v-if="isFollowUp" type="warning" effect="plain">AI 追问</el-tag>
             <el-tag effect="plain">{{ difficultyLabel(currentQuestion.difficulty) }}</el-tag>
           </div>
-          <span class="muted">共 {{ session.total_questions }} 题 · 每题最多 1 次追问</span>
+          <span class="muted">共 {{ session.total_questions }} 题 · 开放题最多 1 次追问</span>
         </div>
 
         <pre class="question-text">{{ currentQuestion.question_text }}</pre>
@@ -445,6 +445,7 @@ onBeforeUnmount(() => {
   background: var(--surface-2);
   color: var(--ink-3);
   font-size: 12px;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms var(--ease-out);
 }
 
 .step.answered {
@@ -455,9 +456,11 @@ onBeforeUnmount(() => {
 
 .step.current {
   border-color: var(--violet);
-  background: rgba(98, 80, 214, 0.08);
+  background: rgba(47, 124, 246, 0.08);
   color: var(--violet);
 }
+
+.step.current .step-index { animation: interview-step-arrive 220ms var(--ease-out) both; }
 
 .step.followup {
   border-color: rgba(154, 101, 0, 0.35);
@@ -561,7 +564,10 @@ onBeforeUnmount(() => {
 
 .follow-up-pending {
   margin-bottom: 18px;
+  animation: interview-feedback-in 200ms ease-out both;
 }
+
+.follow-up-block { animation: interview-feedback-in 200ms ease-out both; }
 
 .follow-up-retry {
   margin-top: 10px;
@@ -571,6 +577,20 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+@keyframes interview-step-arrive {
+  from { transform: scale(.88); }
+  to { transform: scale(1); }
+}
+
+@keyframes interview-feedback-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step, .step.current .step-index, .follow-up-pending, .follow-up-block { animation: none; transition: none; }
 }
 
 .answer-label {
@@ -619,7 +639,7 @@ onBeforeUnmount(() => {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: rgba(98, 80, 214, 0.1);
+  background: rgba(47, 124, 246, 0.1);
   color: var(--violet);
 }
 

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ArrowRight, HomeFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/common/PageHeader.vue'
+import SectionTabs from '@/components/common/SectionTabs.vue'
 import { fetchStudentDirections } from '@/api/studentCatalog'
 import { describeApiError } from '@/types/api/common'
 import type { StudentDirectionSummary } from '@/types/api/catalog'
@@ -31,6 +32,9 @@ onMounted(load)
     <PageHeader
       title="学习路线"
     >
+      <template #title>
+        <SectionTabs section="learning" />
+      </template>
       <template #actions>
         <el-button :icon="HomeFilled" @click="router.push('/')">返回首页</el-button>
       </template>
@@ -117,9 +121,9 @@ onMounted(load)
 }
 
 .path-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: var(--brand-100);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .path-head {
@@ -152,7 +156,8 @@ onMounted(load)
 }
 
 .path-copy h2 {
-  font-size: 17px;
+  font-size: 22px;
+  line-height: 1.35;
   font-weight: 750;
 }
 
@@ -210,6 +215,7 @@ onMounted(load)
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--brand), var(--aqua));
+  transition: width 500ms var(--ease-out);
 }
 
 .path-link {

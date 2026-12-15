@@ -43,10 +43,22 @@ export const studentRoutes: RouteRecordRaw[] = [
         meta: { title: '方向详情' },
       },
       {
+        path: 'my-learning',
+        name: 'student-my-learning',
+        component: () => import('@/views/student/MyLearningView.vue'),
+        meta: { title: '我的学习' },
+      },
+      {
         path: 'practice',
         name: 'student-practice',
         component: () => import('@/views/student/PracticeView.vue'),
         meta: { title: '刷题' },
+      },
+      {
+        path: 'practice/records',
+        name: 'student-practice-records',
+        component: () => import('@/views/student/PracticeRecordsView.vue'),
+        meta: { title: '刷题记录' },
       },
       {
         path: 'practice/quiz',
@@ -67,10 +79,22 @@ export const studentRoutes: RouteRecordRaw[] = [
         meta: { title: '错题本' },
       },
       {
+        path: 'wrong-book/records',
+        name: 'student-wrong-book-records',
+        component: () => import('@/views/student/WrongBookRecordsView.vue'),
+        meta: { title: '重练记录' },
+      },
+      {
         path: 'interview',
         name: 'student-interview',
         component: () => import('@/views/student/InterviewConfigView.vue'),
         meta: { title: 'AI 面试' },
+      },
+      {
+        path: 'interview/records',
+        name: 'student-interview-records',
+        component: () => import('@/views/student/InterviewRecordsView.vue'),
+        meta: { title: '面试记录' },
       },
       {
         path: 'interview/session',
@@ -89,6 +113,12 @@ export const studentRoutes: RouteRecordRaw[] = [
         name: 'student-profile',
         component: () => import('@/views/student/ProfileView.vue'),
         meta: { title: '个人中心' },
+      },
+      {
+        path: 'about',
+        name: 'student-about',
+        component: () => import('@/views/student/AboutView.vue'),
+        meta: { title: '关于我们' },
       },
     ],
   },

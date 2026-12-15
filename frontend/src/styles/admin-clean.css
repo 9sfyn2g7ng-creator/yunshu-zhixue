@@ -1,33 +1,39 @@
 html.admin-clean {
   color-scheme: light;
-  --brand: #7960c5;
-  --brand-50: #eeebfc;
-  --brand-100: #ded7f5;
-  --brand-700: #6044af;
-  --brand-800: #4f3594;
-  --ink: #252535;
-  --ink-2: #4d4d60;
-  --ink-3: #686879;
-  --muted: #717181;
-  --bg: #f6f6fb;
+  --brand: #2f7cf6;
+  --brand-50: #eaf4ff;
+  --brand-100: #d7eaff;
+  --brand-700: #1d5fc4;
+  --brand-800: #174a9c;
+  --ink: #17243a;
+  --ink-2: #40516a;
+  --ink-3: #718096;
+  --muted: #8491a3;
+  --bg: #eef8ff;
+  --aurora-page: linear-gradient(135deg, #eef8ff 0%, #e7f4ff 48%, #ecfff9 100%);
+  --aurora-card: linear-gradient(135deg, #ffffff 0%, #fbfdff 58%, #f9fffd 100%);
   --surface: #fff;
-  --surface-2: #f9f9fc;
-  --line: #e5e4ee;
-  --line-2: #eeedf4;
+  --surface-2: #fbfcfe;
+  --line: #e9e8f0;
+  --line-2: #f0eff5;
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
-  --shadow-xs: 0 1px 2px rgb(35 25 75 / 2%);
-  --shadow-sm: 0 4px 16px rgb(35 25 75 / 5%);
-  --el-color-primary-light-3: #a18bd9;
-  --el-color-primary-light-5: #beb0e5;
-  --el-color-primary-light-7: #dcd3f2;
-  --el-color-primary-light-8: #e5def7;
-  --focus-ring: 0 0 0 3px rgb(121 96 197 / 18%);
+  --shadow-xs: 0 1px 2px rgb(24 64 120 / 2%);
+  --shadow-sm: 0 4px 16px rgb(23 36 58 / 5%);
+  --el-color-primary-light-3: #6aa6f8;
+  --el-color-primary-light-5: #97c1fb;
+  --el-color-primary-light-7: #c4ddfd;
+  --el-color-primary-light-8: #d9e9fe;
+  --focus-ring: 0 0 0 3px rgb(47 124 246 / 18%);
 }
-.admin-clean .admin-layout { background: var(--bg); }
+.admin-clean .admin-layout {
+  background:
+    radial-gradient(900px 420px at 14% -12%, rgb(56 189 248 / 7%), transparent 62%),
+    var(--aurora-page);
+}
 .admin-clean .admin-aside {
-  background: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
   color: var(--ink);
   border-right: 1px solid var(--line);
   position: sticky;
@@ -40,11 +46,12 @@ html.admin-clean {
 .admin-clean .brand-copy small { color: var(--muted); font-size: 12px; letter-spacing: 0; margin-top: 5px; }
 .admin-clean .admin-menu {
   padding: 14px 10px;
-  --el-menu-text-color: #464657;
-  --el-menu-hover-bg-color: #f5f3fc;
+  --el-menu-text-color: #48607a;
+  --el-menu-hover-bg-color: #eef7ff;
+  --el-menu-hover-text-color: var(--brand-700);
   --el-menu-active-color: var(--brand-700);
 }
-.admin-clean .admin-menu-group { padding: 20px 16px 12px; color: #81818f; font-size: 12px; letter-spacing: 0; }
+.admin-clean .admin-menu-group { padding: 20px 16px 12px; color: #8095aa; font-size: 12px; letter-spacing: 0; }
 .admin-clean .admin-menu .el-menu-item { height: 48px; margin-bottom: 7px; border-radius: 8px; font-size: 14px; }
 .admin-clean .admin-menu .el-menu-item.is-active { background: var(--brand-50); box-shadow: none; font-weight: 600; }
 .admin-clean .admin-user-card { margin: 0; padding: 20px 24px; border-color: var(--line-2); }
@@ -61,14 +68,19 @@ html.admin-clean {
 .admin-clean .admin-tabs-row .el-tabs__nav-wrap::after { height: 1px; background: var(--line); }
 .admin-clean .admin-toolbar { background: transparent; padding: 4px 0; border: 0; box-shadow: none; }
 .admin-clean .admin-log-card { border-radius: 10px; }
-.admin-clean .el-table { font-size: 14px; --el-table-row-hover-bg-color: #f7f5fd; }
-.admin-clean .el-table th.el-table__cell { padding: 14px 0; font-weight: 600; color: var(--ink-2); background: #f9f9fc; }
+.admin-clean .el-table { font-size: 14px; --el-table-row-hover-bg-color: #f7f5ff; }
+.admin-clean .el-table th.el-table__cell { padding: 14px 0; font-weight: 600; color: var(--ink-2); background: #faf9fd; }
 .admin-clean .el-table td.el-table__cell { padding: 16px 0; }
 .admin-clean .el-table .cell { padding-left: 18px; padding-right: 18px; }
 .admin-clean .admin-table-foot { background: #fff; padding: 18px; }
-.admin-clean .el-button--primary:not(.is-disabled):hover { box-shadow: 0 3px 10px rgb(121 96 197 / 13%); }
-.admin-clean .surface-card { box-shadow: var(--shadow-xs); }
-.admin-clean .login-page { --login-bg: #f6f6fb; background: var(--login-bg); padding: 48px; }
+.admin-clean .el-button--primary:not(.is-disabled):hover { box-shadow: 0 3px 10px rgb(47 124 246 / 15%); }
+.admin-clean .surface-card { background: var(--aurora-card); box-shadow: var(--shadow-xs); }
+.admin-clean .login-page {
+  background:
+    radial-gradient(760px 420px at 12% 8%, rgb(56 189 248 / 8%), transparent 62%),
+    var(--aurora-page);
+  padding: 48px;
+}
 .admin-clean .login-shell { max-width: 1100px; grid-template-columns: minmax(0, 1fr) 460px; gap: 80px; }
 .admin-clean .login-brand { padding: 0; gap: 56px; }
 .admin-clean .login-logo-mark { background: transparent; color: var(--brand); }
@@ -76,7 +88,7 @@ html.admin-clean {
 .admin-clean .login-brand-copy h1 { font-size: 34px; line-height: 1.6; font-weight: 650; }
 .admin-clean .login-brand-copy p { max-width: 360px; color: var(--muted); }
 .admin-clean .login-brand-footer { color: var(--brand-700); }
-.admin-clean .login-card { padding: 42px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgb(55 39 110 / 6%); }
+.admin-clean .login-card { padding: 42px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 40px rgb(24 64 120 / 7%); }
 .admin-clean .login-title { font-size: 26px; font-weight: 650; }
 .admin-clean .login-form .el-input__wrapper { background: #fafafd; }
 .admin-clean .login-page .login-submit { border-radius: 8px; }

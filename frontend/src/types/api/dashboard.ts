@@ -30,6 +30,14 @@ export interface DashboardSummary {
     avg_expression_score: number | null
     report_download_count: number
   }
+  course_views: Array<{
+    id: string
+    name: string
+    direction_name: string
+    stage_name: string
+    viewer_count: number
+    completed_count: number
+  }>
   meta: {
     date_from: string
     date_to: string

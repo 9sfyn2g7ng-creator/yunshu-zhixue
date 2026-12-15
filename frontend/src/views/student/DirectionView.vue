@@ -6,6 +6,9 @@ import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/common/PageHeader.vue'
 import CourseCover from '@/components/common/CourseCover.vue'
 import CourseEpisodeDialog from '@/components/student/CourseEpisodeDialog.vue'
+import CourseFavoriteButton from '@/components/student/CourseFavoriteButton.vue'
+import CourseNoteButton from '@/components/student/CourseNoteButton.vue'
+import CourseNoteDialog from '@/components/student/CourseNoteDialog.vue'
 import { fetchStudentDirectionDetail } from '@/api/studentCatalog'
 import { markCourseCompleted, recordCourseView } from '@/api/studentHome'
 import { describeApiError } from '@/types/api/common'
@@ -21,6 +24,8 @@ const markingId = ref<string | null>(null)
 const recordingId = ref<string | null>(null)
 const episodeDialogVisible = ref(false)
 const episodeCourse = ref<StudentHomeCourse | null>(null)
+const noteDialogVisible = ref(false)
+const noteCourse = ref<StudentHomeCourse | null>(null)
 const openStages = ref<string[]>([])
 
 const directionId = computed(() => String(route.params.direction || ''))
@@ -73,6 +78,11 @@ function confirmEpisode(page: number): void {
   episodeDialogVisible.value = false
   if (!course) return
   launchCourse(course, page)
+}
+
+function openNoteDialog(course: StudentHomeCourse): void {
+  noteCourse.value = course
+  noteDialogVisible.value = true
 }
 
 function onEpisodeChange(course: StudentHomeCourse, value: unknown): void {
@@ -218,6 +228,8 @@ onMounted(() => load())
                 />
                 <span class="course-difficulty">{{ difficultyLabel(course.difficulty) }}</span>
                 <span v-if="course.is_completed" class="course-done">已学完</span>
+                <CourseFavoriteButton v-model="course.is_favorited" :course-id="course.id" />
+                <CourseNoteButton @open="openNoteDialog(course)" />
               </div>
               <div class="course-body">
                 <div class="course-heading">
@@ -296,10 +308,20 @@ onMounted(() => load())
       :course="episodeCourse"
       @confirm="confirmEpisode"
     />
+    <CourseNoteDialog v-model="noteDialogVisible" :course="noteCourse" />
   </div>
 </template>
 
 <style scoped>
+:global(html.student-aurora) .direction-hero {
+  border-color: #cfe7f7;
+  background:
+    radial-gradient(120% 140% at 10% 0%, rgb(125 211 252 / 30%), transparent 55%),
+    radial-gradient(90% 120% at 88% 14%, rgb(94 234 212 / 18%), transparent 60%),
+    var(--aurora-panel);
+  box-shadow: var(--shadow-sm);
+}
+
 .direction-page {
   display: flex;
   flex-direction: column;
@@ -311,17 +333,18 @@ onMounted(() => load())
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 36px;
   padding: clamp(26px, 3.5vw, 40px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid #bfe0f7;
   border-radius: 22px;
-  box-shadow: 0 20px 52px rgba(13, 37, 71, 0.16);
+  box-shadow: 0 10px 34px rgb(24 64 120 / 8%);
   background:
-    radial-gradient(ellipse at 88% 12%, rgba(66, 153, 225, 0.28), transparent 35%),
-    linear-gradient(125deg, #0b1930, #12345f 65%, #102747);
-  color: #fff;
+    radial-gradient(ellipse at 88% 12%, rgb(56 189 248 / 20%), transparent 40%),
+    radial-gradient(ellipse at 10% 90%, rgb(94 234 212 / 16%), transparent 40%),
+    linear-gradient(125deg, #f0faff, #e2f3ff 65%, #eefdf9);
+  color: var(--ink);
 }
 
 .hero-eyebrow {
-  color: #8fc1ff;
+  color: var(--brand-700);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -336,7 +359,7 @@ onMounted(() => load())
 .hero-copy p {
   max-width: 720px;
   margin-top: 8px;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--ink-3);
   font-size: 13px;
   line-height: 1.8;
 }
@@ -359,7 +382,7 @@ onMounted(() => load())
 }
 
 .hero-stats span {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--ink-3);
   font-size: 12px;
 }
 
@@ -369,21 +392,21 @@ onMounted(() => load())
   justify-content: center;
   gap: 10px;
   padding: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid #cfe6ff;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(255 255 255 / 65%);
 }
 
 .hero-progress-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--ink-3);
   font-size: 12px;
 }
 
 .hero-progress-label strong {
-  color: #fff;
+  color: var(--ink);
   font-size: 26px;
 }
 
@@ -391,7 +414,7 @@ onMounted(() => load())
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--line-2);
 }
 
 .hero-progress-track span {
@@ -402,7 +425,7 @@ onMounted(() => load())
 }
 
 .hero-progress p {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -416,8 +439,8 @@ onMounted(() => load())
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
+  background: var(--aurora-card);
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
 }
 
@@ -568,6 +591,8 @@ onMounted(() => load())
 }
 
 .course-done {
+  top: auto;
+  bottom: 8px;
   right: 8px;
   background: var(--aqua);
   color: #fff;

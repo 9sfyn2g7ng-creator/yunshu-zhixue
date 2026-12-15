@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>鳄鱼骑自行车 · SVG 2D 动画</title>
+<style>
+:root{--sky:#9edcf4;--ink:#173b42;--mint:#53c8a5;--lime:#b7df69;--orange:#ff9d57}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#dff6ff,#bde9e7);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:min(1000px,94vw);background:#fffdf5;border:4px solid var(--ink);border-radius:28px;box-shadow:10px 12px 0 #173b42;overflow:hidden}
+header{padding:20px 28px 10px;display:flex;justify-content:space-between;align-items:end}h1{font-size:clamp(24px,4vw,42px);margin:0;letter-spacing:2px}p{margin:5px 0;color:#55777b}
+button{border:3px solid var(--ink);background:var(--orange);border-radius:999px;padding:9px 18px;font-weight:800;color:var(--ink);cursor:pointer;box-shadow:3px 4px 0 var(--ink)}button:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--ink)}
+.scene{position:relative;background:var(--sky);border-top:3px solid var(--ink);height:min(62vw,560px);min-height:380px;overflow:hidden}
+.sun{position:absolute;width:92px;height:92px;border:4px solid var(--ink);border-radius:50%;background:#ffd866;right:8%;top:8%;box-shadow:inset -12px -8px #ffbd55}
+.cloud{position:absolute;fill:#fffdf5;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}.c1{width:170px;left:7%;top:14%}.c2{width:140px;right:22%;top:24%}
+.ground{position:absolute;bottom:0;width:100%;height:27%;background:#78bf61;border-top:4px solid var(--ink)}.hill{position:absolute;bottom:24%;width:70%;height:32%;background:#9bd575;border:4px solid var(--ink);border-radius:55% 55% 0 0;left:-12%}.hill2{left:54%;width:65%;height:26%;background:#b5df7d}
+svg.art{position:absolute;inset:0;width:100%;height:100%}.bike{transform-origin:520px 390px}.wheel{fill:none;stroke:var(--ink);stroke-width:8}.spoke{stroke:#3d7b80;stroke-width:3}.frame{fill:none;stroke:#ef6f50;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.handle{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+.pedal{transform-origin:520px 390px;animation:pedal .7s linear infinite}.leg{transform-origin:520px 300px;animation:leg .7s ease-in-out infinite alternate}.leg2{animation-delay:-.35s}.body{animation:bob .7s ease-in-out infinite alternate}.tail{transform-origin:380px 300px;animation:tail 1.8s ease-in-out infinite alternate}
+@keyframes pedal{to{transform:rotate(360deg)}}@keyframes leg{to{transform:rotate(16deg)}}@keyframes bob{to{transform:translateY(-5px)}}@keyframes tail{to{transform:rotate(6deg)}}.paused *{animation-play-state:paused!important}
+.badge{position:absolute;left:24px;bottom:18px;background:#fffdf5;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+</style>
+</head>
+<body>
+<main class="card">
+<header><div><h1>鳄鱼出发啦！</h1><p>SVG 绘制 · 纯 CSS 2D 动画</p></div><button id="toggle">暂停动画</button></header>
+<section class="scene" id="scene">
+<div class="sun"></div>
+<svg class="cloud c1" viewBox="0 0 170 70"><path d="M10 58h145c10 0 12-18-2-20-4-19-29-23-42-8C97 7 65 8 55 29 28 17 7 31 10 58Z"/></svg>
+<svg class="cloud c2" viewBox="0 0 140 70"><path d="M8 57h120c9 0 9-15-3-17-5-17-27-21-38-8C73 8 45 9 36 28 15 19 4 34 8 57Z"/></svg>
+<div class="hill"></div><div class="hill hill2"></div><div class="ground"></div>
+<div class="badge">🏁 开心骑行中</div>
+<svg class="art" viewBox="0 0 1000 560" aria-label="一只鳄鱼骑着自行车">
+<g class="bike">
+<g><circle class="wheel" cx="330" cy="405" r="73"/><circle class="wheel" cx="720" cy="405" r="73"/>
+<g class="spoke"><path d="M330 332v146M257 405h146M278 353l104 104M382 353 278 457M720 332v146M647 405h146M668 353l104 104M772 353 668 457"/></g>
+<path class="frame" d="M330 405 435 295 520 405 330 405M435 295h125l-40 110M520 405l105-110 95 110M625 295h-65M625 295l-16-30M609 265h36"/>
+<path class="handle" d="M625 295q25-26 50 0M625 295h22"/>
+</g>
+<g class="pedal"><circle cx="520" cy="405" r="11" fill="#ff9d57" stroke="var(--ink)" stroke-width="5"/><path class="handle" d="M520 405l28 22M520 405l-25-22"/></g>
+</g>
+<g class="body">
+<path class="tail" d="M420 305q-95 30-116-21-10-25 19-32 49-11 87 19" fill="none" stroke="#287d65" stroke-width="34" stroke-linecap="round"/>
+<ellipse cx="500" cy="270" rx="118" ry="71" fill="#4fc493" stroke="#173b42" stroke-width="6"/>
+<path d="M415 259q44-44 122-18" fill="none" stroke="#9bdc68" stroke-width="13" stroke-linecap="round"/>
+<g class="leg leg2"><path d="M460 305q-8 50 23 88" fill="none" stroke="#3ca87b" stroke-width="28" stroke-linecap="round"/><circle cx="483" cy="394" r="15" fill="#ff9d57" stroke="#173b42" stroke-width="5"/></g>
+<g class="leg"><path d="M548 304q12 47-21 88" fill="none" stroke="#3ca87b" stroke-width="28" stroke-linecap="round"/><circle cx="527" cy="394" r="15" fill="#ff9d57" stroke="#173b42" stroke-width="5"/></g>
+<g transform="translate(575 145) rotate(5)"><path d="M0 60q20-48 87-42l67 14q35 7 24 37l-18 40H38Q-8 100 0 60Z" fill="#52c89c" stroke="#173b42" stroke-width="6"/>
+<path d="M6 59q30 18 84 5l59 3" fill="none" stroke="#173b42" stroke-width="7"/><circle cx="83" cy="28" r="11" fill="#fffdf5" stroke="#173b42" stroke-width="5"/><circle cx="86" cy="29" r="4" fill="#173b42"/><path d="M111 19l10-16M130 24l15-11" stroke="#173b42" stroke-width="6" stroke-linecap="round"/><path d="M149 73l22 5" stroke="#173b42" stroke-width="5" stroke-linecap="round"/></g>
+<path d="M571 230q33 34 54 65" fill="none" stroke="#3ca87b" stroke-width="24" stroke-linecap="round"/>
+</g>
+</svg></section>
+</main>
+<script>
+const scene=document.querySelector('#scene'), button=document.querySelector('#toggle');
+button.addEventListener('click',()=>{scene.classList.toggle('paused');button.textContent=scene.classList.contains('paused')?'继续动画':'暂停动画'})
+</script>
+</body></html>

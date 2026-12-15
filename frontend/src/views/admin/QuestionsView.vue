@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { Download, InfoFilled, Plus, Search, Upload } from '@element-plus/icons-vue'
+import { Download, InfoFilled, MagicStick, Plus, Search, Upload } from '@element-plus/icons-vue'
 import {
   ElMessage,
   ElMessageBox,
@@ -22,6 +22,8 @@ import {
   importQuestions,
   offlineInterviewQuestion,
   offlineQuestion,
+  parseQuestionImage,
+  parseQuestionText,
   publishInterviewQuestion,
   publishQuestion,
   reviewInterviewQuestion,
@@ -38,6 +40,7 @@ import type { ImportErrorRow, ImportResult } from '@/types/api/import'
 import type {
   AdminInterviewQuestion,
   AdminQuestion,
+  ParsedQuestion,
   QuestionBankOptions,
   ReviewPayload,
 } from '@/types/api/question'
@@ -285,6 +288,13 @@ const interviewForm = reactive({
   updatedAt: null as string | null,
 })
 
+const parseVisible = ref(false)
+const parseMode = ref<'text' | 'image'>('text')
+const parseText = ref('')
+const parseFile = ref<File | null>(null)
+const parsePreviewUrl = ref('')
+const parseLoading = ref(false)
+
 const practiceRules: FormRules = {
   courseId: [{ required: true, message: '请选择所属课程', trigger: 'change' }],
   type: [{ required: true, message: '请选择题型', trigger: 'change' }],
@@ -348,6 +358,155 @@ function resetInterviewForm(): void {
   interviewForm.followUpHint = ''
   interviewForm.updatedAt = null
   nextTick(() => interviewFormRef.value?.clearValidate())
+}
+
+function clearParseInput(): void {
+  if (parsePreviewUrl.value) {
+    URL.revokeObjectURL(parsePreviewUrl.value)
+  }
+  parseText.value = ''
+  parseFile.value = null
+  parsePreviewUrl.value = ''
+  parseMode.value = 'text'
+}
+
+function openParseDialog(): void {
+  clearParseInput()
+  parseVisible.value = true
+}
+
+function resetParseDialog(): void {
+  clearParseInput()
+}
+
+function onParseImageChange(uploadFileItem: UploadFile): void {
+  const raw = uploadFileItem.raw
+  if (!raw) return
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(raw.type)) {
+    ElMessage.warning('题目截图只支持 JPG / PNG / WebP / GIF')
+    return
+  }
+  if (raw.size > 5 * 1024 * 1024) {
+    ElMessage.warning('题目截图不能超过 5MB')
+    return
+  }
+  if (parsePreviewUrl.value) {
+    URL.revokeObjectURL(parsePreviewUrl.value)
+  }
+  parseFile.value = raw
+  parsePreviewUrl.value = URL.createObjectURL(raw)
+}
+
+function hasPracticeContent(): boolean {
+  return Boolean(
+    practiceForm.stem.trim() ||
+      practiceForm.explanation.trim() ||
+      practiceForm.shortAnswer.trim() ||
+      practiceForm.options.some((item) => item.trim()) ||
+      practiceForm.scorePoints.some((item) => item.trim()),
+  )
+}
+
+async function applyParsedQuestion(data: ParsedQuestion): Promise<void> {
+  if (hasPracticeContent()) {
+    try {
+      await ElMessageBox.confirm(
+        '识别结果会覆盖当前题目内容，是否继续？',
+        '应用识别结果',
+        {
+          type: 'warning',
+          confirmButtonText: '覆盖',
+          cancelButtonText: '取消',
+        },
+      )
+    } catch {
+      return
+    }
+  }
+
+  practiceForm.type = data.type
+  practiceForm.stem = data.stem
+  practiceForm.explanation = data.explanation || ''
+  practiceForm.difficulty = data.difficulty === 'advanced' ? 'advanced' : 'basic'
+
+  if (data.type === 'single' || data.type === 'multiple') {
+    practiceForm.options = data.options.length >= 2 ? [...data.options] : ['', '']
+    practiceForm.shortAnswer = ''
+    practiceForm.scorePoints = ['', '', '']
+    if (data.type === 'single') {
+      practiceForm.singleAnswer = typeof data.answer === 'number' ? data.answer : 0
+      practiceForm.multipleAnswer = []
+    } else {
+      practiceForm.multipleAnswer = Array.isArray(data.answer)
+        ? data.answer.map((item) => Number(item)).filter((item) => Number.isInteger(item))
+        : []
+      practiceForm.singleAnswer = 0
+    }
+  } else if (data.type === 'judgment') {
+    practiceForm.options = ['', '']
+    practiceForm.judgmentAnswer = data.answer === 0 || data.answer === '0' ? 0 : 1
+    practiceForm.singleAnswer = 0
+    practiceForm.multipleAnswer = []
+    practiceForm.shortAnswer = ''
+    practiceForm.scorePoints = ['', '', '']
+  } else {
+    practiceForm.options = ['', '']
+    practiceForm.shortAnswer = typeof data.answer === 'string' ? data.answer : ''
+    practiceForm.scorePoints = data.score_points.length
+      ? [...data.score_points]
+      : ['', '', '']
+    practiceForm.singleAnswer = 0
+    practiceForm.multipleAnswer = []
+  }
+
+  nextTick(() => practiceFormRef.value?.clearValidate())
+  parseVisible.value = false
+  ElMessage.success('识别结果已填入，请核对后保存')
+  if (data.warnings.length) {
+    ElMessage({
+      type: 'warning',
+      message: data.warnings.join('；'),
+      duration: 6000,
+      showClose: true,
+    })
+  }
+}
+
+async function submitParse(): Promise<void> {
+  if (parseMode.value === 'text') {
+    const text = parseText.value.trim()
+    if (!text) {
+      ElMessage.warning('请先粘贴题目文本')
+      return
+    }
+    parseLoading.value = true
+    try {
+      const data = await parseQuestionText(text)
+      if (!parseVisible.value || !formVisible.value) return
+      await applyParsedQuestion(data)
+    } catch (error) {
+      ElMessage.error(describeApiError(error))
+    } finally {
+      parseLoading.value = false
+    }
+    return
+  }
+
+  const file = parseFile.value
+  if (!file) {
+    ElMessage.warning('请先选择题目截图')
+    return
+  }
+  parseLoading.value = true
+  try {
+    const data = await parseQuestionImage(file)
+    if (!parseVisible.value || !formVisible.value) return
+    await applyParsedQuestion(data)
+  } catch (error) {
+    ElMessage.error(describeApiError(error))
+  } finally {
+    parseLoading.value = false
+  }
 }
 
 function openCreate(): void {
@@ -1124,6 +1283,12 @@ onMounted(() => {
         :rules="practiceRules"
         label-position="top"
       >
+        <div class="parse-toolbar">
+          <el-button :icon="MagicStick" @click="openParseDialog">一键识别</el-button>
+          <span class="muted">
+            粘贴题目文本或上传截图，自动填充题型、题干、选项、答案和解析；所属课程仍需手动选择。
+          </span>
+        </div>
         <div class="form-grid-2">
           <el-form-item label="所属课程" prop="courseId">
             <el-select
@@ -1372,6 +1537,50 @@ onMounted(() => {
       <template #footer>
         <el-button @click="formVisible = false">取消</el-button>
         <el-button type="primary" :loading="formSaving" @click="submitForm">保存草稿</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="parseVisible"
+      title="一键识别题目"
+      width="640px"
+      :close-on-click-modal="false"
+      @closed="resetParseDialog"
+    >
+      <el-tabs v-model="parseMode">
+        <el-tab-pane label="粘贴文本" name="text">
+          <el-input
+            v-model="parseText"
+            type="textarea"
+            :rows="10"
+            maxlength="20000"
+            show-word-limit
+            placeholder="粘贴完整题目，建议包含题干、选项、答案和解析。例如：&#10;单选题&#10;Java 中 int 占多少字节？&#10;A. 2&#10;B. 4&#10;C. 8&#10;D. 16&#10;答案：B&#10;解析：int 是 32 位有符号整数。"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="上传截图" name="image">
+          <div class="parse-upload">
+            <el-upload
+              :show-file-list="false"
+              :auto-upload="false"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              :on-change="onParseImageChange"
+            >
+              <el-button :icon="Upload">选择题目截图</el-button>
+            </el-upload>
+            <span class="muted">支持 JPG / PNG / WebP / GIF，最大 5MB</span>
+          </div>
+          <img v-if="parsePreviewUrl" :src="parsePreviewUrl" alt="题目截图预览" class="parse-preview" />
+        </el-tab-pane>
+      </el-tabs>
+      <p class="parse-hint">
+        AI 只负责提取和填充；题型、难度、得分点需要人工确认，所属课程仍需手动选择。
+      </p>
+      <template #footer>
+        <el-button :disabled="parseLoading" @click="parseVisible = false">取消</el-button>
+        <el-button type="primary" :loading="parseLoading" @click="submitParse">
+          开始识别
+        </el-button>
       </template>
     </el-dialog>
 
@@ -1629,6 +1838,48 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 16px;
+}
+
+.parse-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.parse-toolbar .muted {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.parse-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.parse-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.parse-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .option-editor {

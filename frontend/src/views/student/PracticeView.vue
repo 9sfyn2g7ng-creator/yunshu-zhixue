@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Collection, EditPen, List, Timer } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/common/PageHeader.vue'
-import PracticeHistoryPanel from '@/components/student/PracticeHistoryPanel.vue'
+import SectionTabs from '@/components/common/SectionTabs.vue'
 import { createPracticeSession, fetchPracticeSessions } from '@/api/studentPractice'
 import { fetchStudentDirectionDetail, fetchStudentDirections } from '@/api/studentCatalog'
 import { describeApiError } from '@/types/api/common'
@@ -181,15 +181,7 @@ onMounted(() => {
   void loadDirections()
   void loadInProgress()
   if (route.query.focus === 'history') {
-    void nextTick(() => {
-      const historyPanel = document.getElementById('practice-history')
-      if (!historyPanel) return
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      historyPanel.scrollIntoView({
-        behavior: reduced ? 'auto' : 'smooth',
-        block: 'start',
-      })
-    })
+    void router.replace('/practice/records')
   }
 })
 </script>
@@ -197,6 +189,9 @@ onMounted(() => {
 <template>
   <div class="page practice-page" v-loading="loading">
     <PageHeader title="刷题频道">
+      <template #title>
+        <SectionTabs section="practice" />
+      </template>
       <template #actions>
         <el-button :icon="EditPen" @click="router.push('/wrong-book')">错题本</el-button>
       </template>
@@ -326,11 +321,22 @@ onMounted(() => {
       </div>
     </section>
 
-    <PracticeHistoryPanel id="practice-history" :mode="mode" />
-  </div>
+    </div>
 </template>
 
 <style scoped>
+:global(html.student-aurora) .mode-card,
+:global(html.student-aurora) .config,
+:global(html.student-aurora) .resume-banner {
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+:global(html.student-aurora) .mode-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
 .practice-page {
   display: flex;
   flex-direction: column;
@@ -386,7 +392,7 @@ onMounted(() => {
   cursor: pointer;
   transition: border-color var(--motion-base) var(--ease-out),
     box-shadow var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
-  background: var(--surface);
+  background: var(--aurora-card);
 }
 
 .mode-card:hover {

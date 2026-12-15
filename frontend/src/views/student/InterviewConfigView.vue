@@ -1,24 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChatDotRound, Microphone, VideoPlay } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '@/components/common/PageHeader.vue'
-import { createInterviewSession, fetchInterviewSessions } from '@/api/studentInterview'
+import SectionTabs from '@/components/common/SectionTabs.vue'
+import { createInterviewSession } from '@/api/studentInterview'
 import { fetchStudentDirections } from '@/api/studentCatalog'
 import { describeApiError } from '@/types/api/common'
 import type { StudentDirectionSummary } from '@/types/api/catalog'
-import type {
-  InterviewDifficulty,
-  InterviewSessionSummary,
-} from '@/types/api/interview'
-import {
-  difficultyLabel,
-  formatScore,
-  interviewStatusLabel,
-  statusTagType,
-} from '@/utils/interview'
-import { formatDateTime } from '@/utils/practice'
+import type { InterviewDifficulty } from '@/types/api/interview'
 
 const router = useRouter()
 
@@ -27,24 +18,6 @@ const directionId = ref('')
 const difficulty = ref<InterviewDifficulty>('basic')
 const loading = ref(false)
 const starting = ref(false)
-const history = ref<InterviewSessionSummary[]>([])
-const historyTotal = ref(0)
-const historyPage = ref(1)
-const historyLoading = ref(false)
-
-const selectedDirection = computed(
-  () => directions.value.find((item) => item.id === directionId.value) ?? null,
-)
-const completedCount = computed(
-  () => history.value.filter((item) => item.status === 'completed').length,
-)
-const bestScore = computed(() => {
-  const scores = history.value
-    .filter((item) => item.status === 'completed' && item.total_score !== null)
-    .map((item) => item.total_score as number)
-  return scores.length ? Math.max(...scores) : null
-})
-const latest = computed(() => history.value[0] ?? null)
 
 async function loadDirections(): Promise<void> {
   try {
@@ -52,22 +25,6 @@ async function loadDirections(): Promise<void> {
     directionId.value = directions.value[0]?.id ?? ''
   } catch (error) {
     ElMessage.error(describeApiError(error))
-  }
-}
-
-async function loadHistory(): Promise<void> {
-  historyLoading.value = true
-  try {
-    const result = await fetchInterviewSessions({
-      page: historyPage.value,
-      page_size: 8,
-    })
-    history.value = result.items
-    historyTotal.value = result.meta.total
-  } catch (error) {
-    ElMessage.error(describeApiError(error))
-  } finally {
-    historyLoading.value = false
   }
 }
 
@@ -111,17 +68,9 @@ async function startInterview(): Promise<void> {
   }
 }
 
-function openSession(row: InterviewSessionSummary): void {
-  if (row.status === 'in_progress') {
-    void router.push({ path: '/interview/session', query: { session_id: row.id } })
-    return
-  }
-  void router.push({ path: '/interview/report', query: { session_id: row.id } })
-}
-
 onMounted(() => {
   loading.value = true
-  Promise.all([loadDirections(), loadHistory()]).finally(() => {
+  loadDirections().finally(() => {
     loading.value = false
   })
 })
@@ -130,6 +79,9 @@ onMounted(() => {
 <template>
   <div class="page interview-page" v-loading="loading">
     <PageHeader title="AI 面试">
+      <template #title>
+        <SectionTabs section="interview" />
+      </template>
       <template #actions>
         <el-button :icon="Microphone" @click="ElMessage.info('面试开始前会再次说明录音用途')">
           录音说明
@@ -142,13 +94,13 @@ onMounted(() => {
         <span class="eyebrow">模拟真实技术面试</span>
         <h1>5 道题，一次深度复盘</h1>
         <p>
-          选择方向和难度开始。每题提交后不可修改，最多一次追问；中途退出保留 24 小时。
+          选择方向和难度开始。每题提交后不可修改；只有开放性问题会追问一次，追问后回到题库题；中途退出保留 24 小时。
         </p>
         <div class="hero-stats">
           <div><strong>5</strong><span>道主问题</span></div>
           <div><strong>1</strong><span>次追问 / 题</span></div>
           <div><strong>24h</strong><span>进度保留</span></div>
-          <div><strong>{{ bestScore === null ? '—' : formatScore(bestScore) }}</strong><span>历史最高分</span></div>
+          <div><strong>不限</strong><span>本期次数</span></div>
         </div>
       </div>
       <div class="hero-badge">
@@ -217,81 +169,19 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="history-card surface-card">
-      <div class="history-head">
-        <div>
-          <h2>面试记录</h2>
-          <p>进行中的面试可继续；已完成的面试可查看报告。</p>
-        </div>
-        <div class="history-stats">
-          <span>已完成 {{ completedCount }}</span>
-          <span v-if="latest">最近 {{ formatDateTime(latest.created_at) }}</span>
-        </div>
-      </div>
-
-      <el-table v-loading="historyLoading" :data="history" empty-text="还没有面试记录">
-        <el-table-column label="方向 / 难度" min-width="200">
-          <template #default="{ row }">
-            <div class="history-title">
-              <strong>{{ row.direction_name }}</strong>
-              <span class="muted">{{ difficultyLabel(row.difficulty) }} · {{ row.position }} · {{ row.round }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" :type="statusTagType(row.status)">
-              {{ interviewStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="总分" width="100">
-          <template #default="{ row }">
-            {{ row.status === 'completed' ? formatScore(row.total_score) : '—' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="时间" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.submitted_at || row.created_at) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'in_progress'"
-              type="primary"
-              link
-              @click="openSession(row)"
-            >
-              继续面试
-            </el-button>
-            <el-button
-              v-else-if="row.status !== 'expired'"
-              type="primary"
-              link
-              @click="openSession(row)"
-            >
-              查看报告
-            </el-button>
-            <span v-else class="muted">—</span>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div v-if="historyTotal > 8" class="history-pager">
-        <el-pagination
-          v-model:current-page="historyPage"
-          :page-size="8"
-          :total="historyTotal"
-          layout="prev, pager, next"
-          @current-change="loadHistory"
-        />
-      </div>
-    </section>
-  </div>
+    </div>
 </template>
 
 <style scoped>
+:global(html.student-aurora) .interview-hero {
+  border-color: #cfe7f7;
+  background:
+    radial-gradient(120% 140% at 10% 0%, rgb(125 211 252 / 30%), transparent 55%),
+    radial-gradient(90% 120% at 88% 14%, rgb(94 234 212 / 18%), transparent 60%),
+    var(--aurora-panel);
+  box-shadow: var(--shadow-sm);
+}
+
 .interview-page {
   display: flex;
   flex-direction: column;
@@ -304,8 +194,8 @@ onMounted(() => {
   gap: 28px;
   padding: 32px 36px;
   background:
-    radial-gradient(720px 320px at 6% 0%, rgba(98, 80, 214, 0.12), transparent 60%),
-    radial-gradient(520px 300px at 92% 100%, rgba(42, 120, 214, 0.1), transparent 60%),
+    radial-gradient(720px 320px at 6% 0%, rgb(56 189 248 / 12%), transparent 60%),
+    radial-gradient(520px 300px at 92% 100%, rgb(94 234 212 / 10%), transparent 60%),
     var(--surface);
 }
 
@@ -364,8 +254,8 @@ onMounted(() => {
   gap: 10px;
   padding: 22px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(98, 80, 214, 0.1), rgba(42, 120, 214, 0.06));
-  border: 1px solid rgba(98, 80, 214, 0.16);
+  background: linear-gradient(145deg, rgba(47, 124, 246, 0.1), rgba(42, 120, 214, 0.06));
+  border: 1px solid rgba(47, 124, 246, 0.16);
   color: var(--violet);
   font-size: 13px;
 }
@@ -374,13 +264,11 @@ onMounted(() => {
   color: var(--violet);
 }
 
-.config-card,
-.history-card {
+.config-card {
   padding: 24px 28px;
 }
 
-.config-head,
-.history-head {
+.config-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -388,14 +276,12 @@ onMounted(() => {
   margin-bottom: 18px;
 }
 
-.config-head h2,
-.history-head h2 {
+.config-head h2 {
   font-size: 17px;
   font-weight: 650;
 }
 
-.config-head p,
-.history-head p {
+.config-head p {
   margin-top: 5px;
   font-size: 13px;
   color: var(--ink-3);
@@ -441,29 +327,6 @@ onMounted(() => {
   gap: 6px;
   font-size: 12px;
   color: var(--ink-3);
-}
-
-.history-stats {
-  display: flex;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--ink-3);
-}
-
-.history-title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.history-title span {
-  font-size: 12px;
-}
-
-.history-pager {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 14px;
 }
 
 @media (max-width: 1080px) {

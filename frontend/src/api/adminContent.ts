@@ -4,6 +4,7 @@ import type {
   AdminCourse,
   AdminDirection,
   AdminStage,
+  BilibiliPreview,
   ContentOptions,
   ContentOrderPayload,
   ContentReviewPayload,
@@ -103,6 +104,10 @@ export function fetchCourseDetail(id: string) {
 
 export function createCourse(payload: CoursePayload) {
   return post<AdminCourse>('/admin/courses', payload)
+}
+
+export function previewBilibiliCourse(url: string) {
+  return post<BilibiliPreview>('/admin/courses/bilibili/preview', { url })
 }
 
 export function updateCourse(id: string, payload: CoursePayload) {

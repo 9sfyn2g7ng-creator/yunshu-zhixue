@@ -12,9 +12,9 @@ import {
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/common/PageHeader.vue'
+import SectionTabs from '@/components/common/SectionTabs.vue'
 import AiChatDialog from '@/components/student/AiChatDialog.vue'
 import AiDiagnosisDialog from '@/components/student/AiDiagnosisDialog.vue'
-import PracticeHistoryPanel from '@/components/student/PracticeHistoryPanel.vue'
 import {
   createPracticeSession,
   diagnoseWrongQuestions,
@@ -313,6 +313,9 @@ onMounted(() => {
 <template>
   <div class="page wrong-page">
     <PageHeader title="错题本">
+      <template #title>
+        <SectionTabs section="wrong-book" />
+      </template>
       <template #actions>
         <el-button :icon="ArrowLeft" @click="router.push('/practice')">返回刷题</el-button>
         <el-button :icon="EditPen" type="primary" plain :disabled="!hasData" @click="practiceAll">
@@ -450,15 +453,23 @@ onMounted(() => {
       />
     </div>
 
-    <PracticeHistoryPanel mode="wrong" :page-size="6" />
-
-    <el-drawer v-model="detailVisible" :title="detailTitle" size="520px">
+    <el-dialog
+      v-model="detailVisible"
+      :title="detailTitle"
+      width="900px"
+      align-center
+      append-to-body
+      class="detail-dialog"
+      :close-on-click-modal="false"
+    >
       <div v-loading="detailLoading" class="detail-body">
         <template v-if="detail">
-          <div class="detail-meta">
-            <el-tag effect="plain">{{ questionTypeLabel(detail.question.type) }}</el-tag>
-            <el-tag effect="plain" type="info">{{ difficultyLabel(detail.question.difficulty) }}</el-tag>
-            <span class="muted">最近答错 {{ formatDateTime(detail.last_wrong_at) }}</span>
+          <div class="detail-head">
+            <div class="detail-meta">
+              <el-tag effect="plain">{{ questionTypeLabel(detail.question.type) }}</el-tag>
+              <el-tag effect="plain" type="info">{{ difficultyLabel(detail.question.difficulty) }}</el-tag>
+              <span class="muted">最近答错 {{ formatDateTime(detail.last_wrong_at) }}</span>
+            </div>
           </div>
 
           <pre class="detail-stem">{{ detail.question.stem }}</pre>
@@ -476,41 +487,47 @@ onMounted(() => {
             </div>
           </div>
 
-          <section class="detail-block">
-            <h4>正确答案</h4>
-            <p class="detail-answer">
-              {{ formatAnswerValue(detail.question.type, detail.question.answer, detail.question.options) }}
-            </p>
-          </section>
+          <div class="detail-blocks">
+            <section class="detail-block answer-block">
+              <h4>正确答案</h4>
+              <p class="detail-answer">
+                {{ formatAnswerValue(detail.question.type, detail.question.answer, detail.question.options) }}
+              </p>
+            </section>
 
-          <section v-if="detail.question.explanation" class="detail-block">
-            <h4>解析</h4>
-            <p class="detail-text">{{ detail.question.explanation }}</p>
-          </section>
+            <section v-if="detail.question.explanation" class="detail-block">
+              <h4>解析</h4>
+              <p class="detail-text">{{ detail.question.explanation }}</p>
+            </section>
 
-          <section v-if="detail.question.score_points?.length" class="detail-block">
-            <h4>得分点</h4>
-            <ul class="score-point-list">
-              <li v-for="point in detail.question.score_points" :key="point">{{ point }}</li>
-            </ul>
-          </section>
+            <section
+              v-if="detail.question.type === 'short' && detail.question.score_points?.length"
+              class="detail-block"
+            >
+              <h4>得分点</h4>
+              <ul class="score-point-list">
+                <li v-for="point in detail.question.score_points" :key="point">{{ point }}</li>
+              </ul>
+            </section>
+          </div>
         </template>
       </div>
 
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-        <el-button
-          :icon="ChatDotRound"
-          :disabled="!detail"
-          @click="detail && openAiExplain(detail.question.id)"
-        >
-          AI 讲解
-        </el-button>
-        <el-button type="primary" :icon="RefreshRight" :disabled="!detail" @click="practiceDetailQuestion">
-          重练本题
-        </el-button>
+        <div class="detail-footer">
+          <el-button
+            :icon="ChatDotRound"
+            :disabled="!detail"
+            @click="detail && openAiExplain(detail.question.id)"
+          >
+            问 AI
+          </el-button>
+          <el-button type="primary" :icon="RefreshRight" :disabled="!detail" @click="practiceDetailQuestion">
+            重练本题
+          </el-button>
+        </div>
       </template>
-    </el-drawer>
+    </el-dialog>
 
     <AiChatDialog
       v-model="aiDialogVisible"
@@ -670,7 +687,14 @@ onMounted(() => {
 }
 
 .detail-body {
-  min-height: 60vh;
+  min-height: 0;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .detail-meta {
@@ -681,30 +705,30 @@ onMounted(() => {
 }
 
 .detail-stem {
-  margin: 18px 0;
+  margin: 20px 0;
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 17px;
+  line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
   color: var(--ink);
 }
 
 .detail-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .detail-option {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -740,10 +764,18 @@ onMounted(() => {
   color: var(--aqua);
 }
 
-.detail-block {
+.detail-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-2);
+}
+
+.detail-block {
+  padding: 16px 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--surface-2);
 }
 
 .detail-block h4 {
@@ -784,6 +816,42 @@ onMounted(() => {
 
   .course-select {
     width: 100%;
+  }
+}
+
+:global(.detail-dialog) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  border-radius: 18px;
+}
+
+:global(.detail-dialog .el-dialog__header),
+:global(.detail-dialog .el-dialog__footer) {
+  flex: none;
+}
+
+:global(.detail-dialog .el-dialog__body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .detail-options {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-head {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

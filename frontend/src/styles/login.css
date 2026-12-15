@@ -7,6 +7,8 @@
   --login-card-radius: 16px;
 
   min-height: 100vh;
+  position: relative;
+  isolation: isolate;
   overflow-x: hidden;
   display: flex;
   align-items: center;
@@ -17,25 +19,57 @@
   font-family: var(--font);
 }
 
+.login-page::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 30% 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 68%, rgb(159 220 255 / 32%), transparent 60%),
+    radial-gradient(ellipse at 70% 48%, rgb(178 245 239 / 25%), transparent 58%),
+    radial-gradient(ellipse at 42% 18%, rgb(255 255 255 / 62%), transparent 58%),
+    radial-gradient(circle at 12% 72%, rgb(255 255 255 / 95%) 0 1px, transparent 2px),
+    radial-gradient(circle at 25% 32%, rgb(219 242 255 / 95%) 0 1px, transparent 2px),
+    radial-gradient(circle at 48% 63%, rgb(255 255 255 / 90%) 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 24%, rgb(214 244 255 / 92%) 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 52%, rgb(255 255 255 / 88%) 0 1px, transparent 2px);
+  background-size: auto, auto, auto, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  filter: blur(1.5px);
+  opacity: .82;
+  mask-image: linear-gradient(90deg, #000 0%, #000 58%, transparent 100%);
+  animation: login-aurora-drift 18s ease-in-out infinite alternate;
+}
+
 .login-shell {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1360px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(480px, 520px);
   gap: 48px;
   align-items: center;
+  transition: opacity 420ms ease, visibility 0s linear 420ms;
 }
+
+.login-page.is-success-transition .login-shell { opacity: 0; visibility: hidden; }
 
 .login-shell > * {
   min-width: 0;
 }
 
 .login-brand {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 38px;
   padding: 36px 24px 36px 8px;
 }
+
+.login-light-ribbon { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; mask-image: linear-gradient(90deg, #000 0%, #000 78%, transparent 100%); }
+.login-brand > :not(.login-light-ribbon) { position: relative; z-index: 1; }
 
 .login-logo {
   display: inline-flex;
@@ -460,7 +494,18 @@
   }
 }
 
+@keyframes login-aurora-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; transform: translate3d(-1.2%, 1%, 0) scale(1); }
+  to { background-position: 0 0, 0 0, 0 0, 1% -1%, -1% 1%, 1% 1%, -1% -1%, 1% -1%; transform: translate3d(1.2%, -1%, 0) scale(1.035); }
+}
+
+@keyframes login-particle-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 0 0, 0 0, 1.5% -2%, -2% 1.5%, 1% 2%, -1.5% -1%, 2% -1%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .login-page::before,
   .login-card {
     animation: none;
   }

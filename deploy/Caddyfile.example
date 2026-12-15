@@ -1,0 +1,22 @@
+# 宿主机 Caddy 示例：自动申请 HTTPS 证书并反代到 compose 暴露的本机端口。
+# 使用前：
+#   1. 在 deploy/.env.prod 将 STUDENT_BIND/ADMIN_BIND 设为 127.0.0.1
+#      STUDENT_HTTP_PORT=18080, ADMIN_HTTP_PORT=18081, MINIO_BIND=127.0.0.1
+#   2. 将本文件复制为 /etc/caddy/Caddyfile，设置环境变量：
+#      STUDENT_DOMAIN、ADMIN_DOMAIN、FILES_DOMAIN
+#   3. systemctl reload caddy
+
+{$STUDENT_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:18080
+}
+
+{$ADMIN_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:18081
+}
+
+{$FILES_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:9000
+}

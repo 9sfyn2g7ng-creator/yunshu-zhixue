@@ -11,7 +11,7 @@ import { formatClock, formatDateTime, statusLabel } from '@/utils/practice'
 
 const props = withDefaults(
   defineProps<{
-    mode: PracticeMode
+    mode?: PracticeMode | 'all'
     pageSize?: number
   }>(),
   {
@@ -49,6 +49,8 @@ const title = computed(() => {
       return '模拟考试记录'
     case 'wrong':
       return '错题重练记录'
+    case 'all':
+      return '全部练习记录'
     default:
       return '练习记录'
   }
@@ -64,6 +66,8 @@ const description = computed(() => {
       return '仅显示模拟考试的进行中与已提交记录。'
     case 'wrong':
       return '仅显示错题重练的进行中与已提交记录。'
+    case 'all':
+      return '汇总阶段自由练习、课程专项练习与模拟考试的进行中、已提交记录。'
     default:
       return ''
   }
@@ -81,9 +85,14 @@ const hasFilters = computed(
     ),
 )
 
-const emptyText = computed(() =>
-  hasFilters.value ? '没有符合筛选条件的记录' : `还没有${title.value.replace('记录', '')}记录`,
-)
+const emptyText = computed(() => {
+  if (hasFilters.value) {
+    return '没有符合筛选条件的记录'
+  }
+  return !props.mode || props.mode === 'all'
+    ? '还没有练习记录'
+    : `还没有${title.value.replace('记录', '')}记录`
+})
 
 async function load(resetPage = false): Promise<void> {
   if (resetPage) {
