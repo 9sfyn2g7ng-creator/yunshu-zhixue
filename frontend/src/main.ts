@@ -23,7 +23,6 @@ document.documentElement.classList.toggle('admin-clean', APP_SCOPE === 'admin')
 const pinia = createPinia()
 
 app.use(pinia)
-app.use(router)
 app.use(ElementPlus, { locale: zhCn })
 
 const systemStore = useSystemStore()
@@ -55,6 +54,8 @@ void (async () => {
     const { installDemo } = await import('./demo')
     installDemo()
   }
+  // 演示模式必须先安装演示数据层，再启动路由，避免守卫提前发起真实请求。
+  app.use(router)
   await systemStore.loadPublicSettings()
   document.title = APP_SCOPE === 'admin'
     ? `${systemStore.platformName} · 管理后台`
