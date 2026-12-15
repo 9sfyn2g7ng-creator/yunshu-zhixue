@@ -51,6 +51,10 @@ window.addEventListener('auth:expired', (event) => {
 })
 
 void (async () => {
+  if (import.meta.env.VITE_DEMO === 'true') {
+    const { installDemo } = await import('./demo')
+    installDemo()
+  }
   await systemStore.loadPublicSettings()
   document.title = APP_SCOPE === 'admin'
     ? `${systemStore.platformName} · 管理后台`

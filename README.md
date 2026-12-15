@@ -4,7 +4,7 @@
 
 当前状态：**基础工程与内容 / 题库后台、学员学习（学习路线 / 我的学习 / 课程收藏）、刷题与错题本、AI 面试、错题 AI 已完成前后端联调**；AI 面试、练习简答判分、错题讲解与诊断已接入 OpenAI 兼容模型，并保留规则降级。
 
-**在线原型（静态演示，无需后端）：<https://9sfyn2g7ng-creator.github.io/yunshu-zhixue/>**
+**在线演示（真实学员端前端 + 内置演示数据，无需后端）：<https://9sfyn2g7ng-creator.github.io/yunshu-zhixue/>**
 
 ## 技术栈
 

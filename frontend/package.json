@@ -11,6 +11,7 @@
     "build": "vue-tsc --noEmit && vite build --mode student && vite build --mode admin",
     "build:student": "vue-tsc --noEmit && vite build --mode student",
     "build:admin": "vue-tsc --noEmit && vite build --mode admin",
+    "build:demo": "vue-tsc --noEmit && vite build --mode demo",
     "preview:student": "vite preview --mode student --port 4173",
     "preview:admin": "vite preview --mode admin --port 4174",
     "type-check": "vue-tsc --noEmit"
